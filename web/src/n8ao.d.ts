@@ -1,0 +1,1 @@
+declare module 'n8ao' { import type { Pass } from 'postprocessing'; import type { Camera, Scene } from 'three'; export class N8AOPostPass extends Pass { constructor(s: Scene, c: Camera, w?: number, h?: number); autoDetectTransparency: boolean; configuration: Record<string, unknown>; setQualityMode(m: 'Performance' | 'Low' | 'Medium' | 'High' | 'Ultra'): void } }

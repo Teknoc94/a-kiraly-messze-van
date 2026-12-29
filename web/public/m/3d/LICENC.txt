@@ -1,0 +1,6 @@
+A mappa modelljei, textúrái és mozgásai a következő művek átalakított részei. Licenc: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/ – az átalakított változat is ez alatt marad.
+- 0 A.D., (C) Wildfire Games – https://play0ad.com, https://github.com/0ad/0ad
+- Terra Magna, (C) The Council of Modders – https://github.com/0ADMods/terra_magna
+- Millennium A.D., (C) The Council of Modders, Fallen Empire Studio, Scion Development – https://github.com/0ADMods/millenniumad
+- Delenda Est, közreműködők (stanislas, wackyserious és mások) – https://github.com/0ADMods/delenda_est
+Változtatások: darabokból összerakott lovasok, közös textúralap, egyszerűsített távoli változatok, sisakforgók elhagyása, átszínezés, hátraforduló felsőtest a lövésnél.

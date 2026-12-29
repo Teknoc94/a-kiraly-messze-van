@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/** A bevezető végének átmenete képkockánként: a film, a térkép és a beállító ablak összeúszása. Kiírja a szomszédos képek közti legnagyobb ugrást (0–255). node tools/atmenetproba.mjs szélesség magasság kimappa [ugras=mp | tolt] [menu] */
+import { chromium } from '@playwright/test'; import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+const [, , w, h, ki, ...x] = process.argv, ugr = x.find((y) => y.startsWith('ugras='))?.slice(6), tolt = x.includes('tolt'), menu = x.includes('menu'); rmSync(ki, { recursive: true, force: true }); mkdirSync(ki, { recursive: true }); const hibak = [];
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--mute-audio'] }); try {
+  const o = await b.newPage({ viewport: { width: +w, height: +h } }); o.on('pageerror', (e) => hibak.push(e.message)); o.on('console', (m) => { if (m.type() === 'error') hibak.push(m.text()); });
+  await o.goto('http://localhost:5218/'); await o.evaluate(() => localStorage.setItem('k1241-beall', JSON.stringify({ nyelv: 'hu', hang: .5, hatas: 0, betu: 1, finom: true, allo: false, kezdet: 1238, utmutato: false, intro: true, nehezseg: 'kozepes' }))); await o.reload(); await o.waitForSelector('[data-kesz=true]');
+  await o.click(menu ? '[data-g=bevezeto]' : '[data-g=uj]'); await o.waitForSelector('[data-bevezeto]'); const cel = tolt ? 0 : ugr ? +ugr : 69.3;
+  if (tolt) await o.waitForTimeout(600); else await o.waitForFunction((c) => +(document.querySelector('[data-bevezeto]')?.dataset.t ?? 0) >= c, cel, { timeout: 95000, polling: 50 });
+  const c = await o.context().newCDPSession(o), l = []; c.on('Page.screencastFrame', (f) => { l.push([f.metadata.timestamp, f.data]); void c.send('Page.screencastFrameAck', { sessionId: f.sessionId }); }); await c.send('Page.startScreencast', { format: 'jpeg', quality: 80, maxWidth: 1280, maxHeight: 800, everyNthFrame: 2 });
+  await o.evaluate(() => { window.__k = []; let e = 0; const f = (m) => { if (e) window.__k.push(m - e); e = m; if (window.__k.length < 700) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  if (tolt || ugr) await o.keyboard.press('Escape'); await o.waitForTimeout(tolt || ugr ? 4500 : 6500); await c.send('Page.stopScreencast'); const t0 = l[0][0]; l.forEach(([t, d]) => writeFileSync(`${ki}/${(t - t0).toFixed(2).padStart(5, '0')}.jpg`, Buffer.from(d, 'base64')));
+  const k = await o.evaluate(() => window.__k); console.log(l.length, 'kép; leghosszabb képkockák', k.filter((y) => y > 40).map((y) => y.toFixed(0)).join(' '), '; átlag', (k.reduce((a, y) => a + y, 0) / k.length).toFixed(1), 'ms; ablak', await o.isVisible('[data-ablak=uj]'), 'menü', await o.isVisible('[data-g=uj]'), 'film', await o.locator('[data-bevezeto]').count(), 'lant', await o.evaluate(() => window.__intro().lant));
+} finally { await b.close(); } console.log(hibak.join('\n') || 'nincs hiba');
