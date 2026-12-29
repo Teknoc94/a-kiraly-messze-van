@@ -10,6 +10,7 @@ import { NEP_HATAR, nepMutato, varhatoPenz } from '../../../motor/k1241/kor';
 import { tilt } from '../../../motor/k1241/lepes';
 import { db, k, kiralyiHad, oszlop, rontasHoz } from '../../../motor/k1241/szabaly';
 import type { Hir, Lepes, OrszagId } from '../../../motor/k1241/tipus';
+import { KONNYU } from '../ut';
 import { eloreTolt } from './elore';
 import { Arc, BabuLap, EmberLap, EmberekLap, Hatas, LepesGomb, TartomanyLap, Tenyek, VegeLap, VonalLap, tervGomb, kepFelirat, type Mod } from './Lapok';
 import { Beallitas, Fomenu, JatekMenu, Sugo, UjJatek, Ujrakezd, type Ablak, type Beall } from './Menu';
@@ -29,7 +30,7 @@ import { bevezetoIndul, bevezetoVege, csend, hangero, korZene, kovetkezoSzam, la
 
 const olvas = <X,>(n: string, a: X): X => { try { const x = localStorage.getItem(n); return x ? { ...a, ...JSON.parse(x) as X } : a; } catch { return a; } };
 const ment = (n: string, x: unknown): boolean => { try { localStorage.setItem(n, JSON.stringify(x)); return true; } catch { return false; /* tele a tár: a játék mentés nélkül is megy */ } };
-const MENTES = 'k1241-mentes', KEZI = 'k1241-kezi', UTM = 'k1241-ut', BEALL = 'k1241-beall', VER = 2;
+const MENTES = 'k1241-mentes', KEZI = 'k1241-kezi', UTM = 'k1241-ut', BEALL = 'k1241-beall', /** Ha telefonon a bevezető alatt bezárult az oldal, legközelebb rögtön a beállítások jönnek. */ FUT = 'k1241-introfut', VER = 2;
 type Kulon = 'vonal' | 'diplo' | `o:${OrszagId}`;
 /** Hírek, amelyeknél a játék egy lélegzetre megáll: csata, haláleset, elveszett vár. */
 const NAGY = new Set(['csataVeszt', 'csataNyer', 'elfogtak', 'varElesett', 'elesett', 'peregElesett', 'betort', 'papaMeghalt', 'nincsNador', 'lajtaVeszt', 'uldozoVeszt']);
@@ -97,7 +98,7 @@ export function App() {
   useEffect(() => { if (!s || ut < 0) return; const n = utmutatoLep(ut, { s, had, ember, kij }); if (n !== ut) { setUt(n); ment(UTM, n); } }, [s, ut, had, ember, kij]);
   useEffect(() => { if (!intro && ut >= 0 && s && utIdeje(ut, s) && ['pest', 'hivas'].includes(UTMUTATO[ut]!.id) && !foglalt && kij === null && tabla.current) tabla.current.repul(TARTOMANYOK[T.Pest!]!.lon, TARTOMANYOK[T.Pest!]!.lat, 7.5); }, [ut, foglalt, kij, !intro]);
   useEffect(() => { if (ablak === 'uj') lantElokeszit(false); }, [ablak]);
-  const introra = (hova: 'jatek' | 'menu', g: GameState): void => { setUgras(false); setFelkelt(false); setIntro({ hova, s: g }); lantElokeszit(true); }, introVege = (): void => { const uj = intro?.hova === 'jatek'; setIntro(null); if (felkelt) return; setFelkelt(true); if (uj) setAblak('uj'); }, /** A film alatt már ott van, ami utána jön; onnan úszik elő. */ introEbred = (): void => { setFelkelt(true); if (intro?.hova === 'jatek') setAblak('uj'); }, /** Új játék: előbb a bevezető, a beállítások csak utána. */ ujKezd = (): void => { if (b.intro) introra('jatek', ujJatek('cimlap')); else setAblak('uj'); }, ujMegse = (): void => { lantKi(); setAblak(''); }, introKihagy = (): void => { if (!intro || ugras || felkelt) return; setUgras(true); bevezetoVege(intro.hova === 'jatek'); };
+  const introra = (hova: 'jatek' | 'menu', g: GameState): void => { if (KONNYU) { if (hova === 'jatek' && localStorage.getItem(FUT)) { setAblak('uj'); return; } localStorage.setItem(FUT, '1'); } setUgras(false); setFelkelt(false); setIntro({ hova, s: g }); lantElokeszit(true); }, introVege = (): void => { const uj = intro?.hova === 'jatek'; setIntro(null); if (felkelt) return; setFelkelt(true); if (uj) setAblak('uj'); }, /** A film alatt már ott van, ami utána jön; onnan úszik elő. */ introEbred = (): void => { localStorage.removeItem(FUT); setFelkelt(true); if (intro?.hova === 'jatek') setAblak('uj'); }, /** Új játék: előbb a bevezető, a beállítások csak utána. */ ujKezd = (): void => { if (b.intro) introra('jatek', ujJatek('cimlap')); else setAblak('uj'); }, ujMegse = (): void => { lantKi(); setAblak(''); }, introKihagy = (): void => { if (!intro || ugras || felkelt) return; setUgras(true); bevezetoVege(intro.hova === 'jatek'); };
   const ujra = (n: Beall['nehezseg']): void => { const g = ujJatek(ujMag(), n, b.kezdet === 1240 ? 1240 : 1238); ment(MENTES, { v: VER, s: g }); indit(g); const u = b.utmutato ? 0 : -1; setUt(u); ment(UTM, u); setAblak(''); if (!lantBe()) lantJatek(); };
   const folytat = (g: GameState): void => { lantKi(); ment(MENTES, { v: VER, s: g }); indit(g); setUt((() => { try { return Number(localStorage.getItem(UTM) ?? -1); } catch { return -1; } })()); setAblak(''); };
   const fooldal = (): void => { lantKi(); setS(null); setFilm(null); setSzo(null); setAblak(''); };

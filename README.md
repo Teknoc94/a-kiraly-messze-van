@@ -4,9 +4,9 @@
 
 ![A térkép 1240 őszén / The map in autumn 1240](web/public/elonezet.jpg)
 
-**Magyarul.** IV. Béla vagy, 1238-ban. Három éved van felkészülni, aztán jön a tatár. Utána fel kell építened, ami maradt. Körökre osztott stratégiai játék, böngészőben, telepítés nélkül. Asztali gépre készült, Chrome-ban és Safari motorjával próbáltuk; telefonra nem.
+**Magyarul.** IV. Béla vagy, 1238-ban. Három éved van felkészülni, aztán jön a tatár. Utána fel kell építened, ami maradt. Körökre osztott stratégiai játék, böngészőben, telepítés nélkül. Asztali gépen a legszebb; telefonon könnyebb képekkel fut.
 
-**In English.** You are King Béla IV of Hungary in 1238. You have three years to prepare before the Mongols come. Afterwards you rebuild what is left. A turn-based strategy game that runs in the browser, nothing to install. Click *Play in English* on the title screen; the introduction is narrated in Hungarian with English subtitles. Made for desktop computers; tested in Chrome and with Safari’s engine, not on phones.
+**In English.** You are King Béla IV of Hungary in 1238. You have three years to prepare before the Mongols come. Afterwards you rebuild what is left. A turn-based strategy game that runs in the browser, nothing to install. Click *Play in English* on the title screen; the introduction is narrated in Hungarian with English subtitles. Best on a desktop computer; phones get a lighter version.
 
 ## Mi igaz belőle? / What is true?
 A valós személyek, helyek és események forrásai a `kutatas/` mappában vannak. A párbeszédek, a létszámok és a számok nagy része játékrajz; ez ott is, a játékban is ki van írva. / Sources for real people, places and events are in `kutatas/` (in Hungarian). Dialogue, army sizes and most numbers are invented for the game and marked as such.

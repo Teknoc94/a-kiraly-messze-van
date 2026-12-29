@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+/** Telefonméretű, érintős próba: menü, bevezető, új játék, első jelenet, térkép; méri a képek (textúrák, célképek) videómemóriáját. Nem valódi telefon. node tools/telefonproba.mjs url kimappa [w h] [vegig] */
+import { chromium } from '@playwright/test'; import { mkdirSync } from 'node:fs';
+const [, , url, ki, w = '393', h = '740', vegig] = process.argv; mkdirSync(ki, { recursive: true }); const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--mute-audio'] });
+const c = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0 Mobile/15E148 Safari/604.1' }), o = await c.newPage(), hb = [];
+await o.addInitScript(() => {
+  const M = window.__mem = { most: 0, csucs: 0, t: new Map() }, P = WebGL2RenderingContext.prototype, B = (f) => ({ [0x8058]: 4, [0x8C43]: 4, [0x881A]: 8, [0x822D]: 2, [0x8C3A]: 4, [0x8229]: 1, [0x81A6]: 4, [0x81A5]: 2, [0x88F0]: 4, [0x8CAC]: 4, [0x8814]: 16 })[f] ?? 4;
+  const be = (k, n) => { M.most += n - (M.t.get(k) ?? 0); M.t.set(k, n); M.csucs = Math.max(M.csucs, M.most); }, fog = new WeakMap(), kot = (g) => { let x = fog.get(g); if (!x) fog.set(g, x = { a: 0, t: {}, r: null }); return x; };
+  const cs = (n, f) => { const e = P[n]; P[n] = function (...a) { f.call(this, a); return e.apply(this, a); }; };
+  cs('activeTexture', function (a) { kot(this).a = a[0]; }); cs('bindTexture', function (a) { const x = kot(this); x.t[x.a + ':' + a[0]] = a[1]; }); cs('bindRenderbuffer', function (a) { kot(this).r = a[1]; });
+  const tx = function (g, c) { const x = kot(g); return x.t[x.a + ':' + (c >= 0x8515 && c <= 0x851A ? 0x8513 : c)]; };
+  cs('texStorage2D', function (a) { const [c, l, f, W, H] = a; be(tx(this, c), W * H * B(f) * (l > 1 ? 1.33 : 1)); }); cs('texStorage3D', function (a) { const [c, l, f, W, H, D] = a; be(tx(this, c), W * H * D * B(f) * (l > 1 ? 1.33 : 1)); });
+  cs('texImage2D', function (a) { if (a.length >= 9 && a[1] === 0) be(tx(this, a[0]), a[3] * a[4] * B(a[2])); else if (a.length === 6 && a[1] === 0 && a[5]) be(tx(this, a[0]), (a[5].width || 0) * (a[5].height || 0) * 4); });
+  cs('renderbufferStorage', function (a) { be(kot(this).r, a[2] * a[3] * B(a[1])); }); cs('renderbufferStorageMultisample', function (a) { be(kot(this).r, a[1] * a[3] * a[4] * B(a[2])); });
+  cs('deleteTexture', (a) => { if (a[0] && M.t.has(a[0])) { be(a[0], 0); M.t.delete(a[0]); } }); cs('deleteRenderbuffer', (a) => { if (a[0] && M.t.has(a[0])) { be(a[0], 0); M.t.delete(a[0]); } });
+});
+o.on('pageerror', (e) => hb.push(e.message)); o.on('console', (m) => { if (m.type() === 'error') hb.push(m.text().slice(0, 200)); }); let le = 0; o.on('response', async (r) => { if (r.status() >= 400) hb.push(`${r.status()} ${r.url()}`); le += +(r.headers()['content-length'] ?? 0); });
+const mer = async (n) => { const m = await o.evaluate(() => [__mem.most, __mem.csucs].map((x) => Math.round(x / 1e6))), v = await o.evaluate(() => [...document.querySelectorAll('canvas')].map((c) => `${c.width}x${c.height}`).join(' ')); console.log(`${n}: képmemória ${m[0]} MB, csúcs ${m[1]} MB, letöltve ${(le / 1e6).toFixed(0)} MB, vászon ${v}`); await o.screenshot({ path: `${ki}/${n}.jpg`, type: 'jpeg', quality: 88 }); };
+await o.goto(url); await o.waitForSelector('[data-kesz=true]', { timeout: 60000 }); await o.waitForTimeout(2500); await mer('1_menu');
+await o.tap('[data-g=uj]'); await o.waitForFunction(() => window.__intro?.()?.ido > 9, null, { timeout: 90000 }); await mer('2_intro'); await o.waitForFunction(() => window.__intro?.()?.ido > 40, null, { timeout: 60000 }); await mer('3_intro');
+if (vegig) { for (const m of [54, 58.5, 64.5, 69]) { await o.waitForFunction((x) => window.__intro()?.ido > x, m, { timeout: 30000 }); await mer(`3_intro${m}`); } await o.waitForSelector('[data-bevezeto]', { state: 'detached', timeout: 20000 }); } else await o.tap('[data-g=atugrom]'); await o.waitForSelector('[data-g=indulas]'); await o.waitForTimeout(2500); await mer('4_uj'); await o.tap('[data-g=indulas]'); await o.waitForTimeout(2500); await mer('5_jelenet'); await o.tap('.jelenet button'); await o.waitForTimeout(2500); await mer('6_terkep');
+console.log('hibák:', hb.length, hb.join(' | ')); await b.close();

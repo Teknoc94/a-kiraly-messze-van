@@ -15,7 +15,8 @@ type Tar = { W: number; H: number; kl: Record<string, Klip> };
 type LovasAdat = { v: number; haromszog: number[]; lo: Tar; em: Tar; h: Record<string, [number, number]> };
 type TargyAdat = { v: number; h: number; mn: number[]; mx: number[]; b: Record<string, [number, number]> };
 type Lista = { lovasok: Record<string, LovasAdat>; targyak: Record<string, TargyAdat> };
-const UT = 'm/3d/', M = .44, KOR = 64, FOLYO = -38;
+import { UT } from '../ut';
+const M = .44, KOR = 64, FOLYO = -38;
 /** Egy valódi csata a játékból: hol, mikor, hányan, és ki nyert. Enélkül a Sajó-híd körbejáró próbája fut. */
 export interface CsataLeiras { hid: boolean; evszak: 'tavasz' | 'nyar' | 'osz' | 'tel'; erdo: boolean; hegy: boolean; tatar: number; magyar: number; tVeszt: number; mVeszt: number; nyert: boolean; mag: number }
 /** A csata hossza: felvonulás, összecsapás, megfutamodás. */
@@ -32,7 +33,7 @@ const HID_Y = .62;
 const hidon = (x: number, z: number): boolean => !mezo && Math.abs(z) < 3.4 && Math.abs(x - FOLYO) < 19.5;
 const szint = (x: number, z: number): number => hidon(x, z) ? Math.max(talaj(x, z), HID_Y) : talaj(x, z);
 let varo: Promise<unknown>[] = [];
-const kep = (n: string, szin = true): THREE.Texture => { let t!: THREE.Texture; varo.push(new Promise((j) => { t = new THREE.TextureLoader().load(UT + n, j, undefined, j); })); if (szin) t.colorSpace = THREE.SRGBColorSpace; return t; };
+const kep = (n: string, szin = true): THREE.Texture => { let t!: THREE.Texture; varo.push(new Promise((j) => { t = new THREE.TextureLoader().load(UT(`3d/${n}`), j, undefined, j); })); if (szin) t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 /** Egy lovas. `mod`: 0 él, 1 gazdátlan ló, 2 lehullott lovas ló nélkül, 3 üres hely. */
 type Lovas = { tip: number; id: number; had: 0 | 1; csapat: number; rx: number; rz: number; x: number; z: number; irany: number; seb: number; kedv: number; faz: number; ritmus: number; lo: string; em: string; emT: number; lott: boolean; varj: number; mod: number; halal: number; halfaj: string; meret: number; arny: number };
@@ -62,7 +63,7 @@ const csontos = (mat: THREE.Material, lo: THREE.Texture, em: THREE.Texture, szin
 };
 
 /** Előre letölti a modelleket a böngésző tárába, hogy a csata azonnal induljon. */
-let toltve = false; export const elotolt = (): void => { if (toltve) return; toltve = true; void fetch(UT + '3d.json').then((r) => r.json()).then((L: Lista) => { for (const n of [...Object.keys(L.lovasok).flatMap((i) => [i + '.bin', i + '.webp']), ...Object.keys(L.targyak).map((i) => `x_${i}.bin`), 'targyak.webp', 'fak.webp', 'f_fu.jpg', 'f_sar.jpg', 'f_sar2.jpg']) void fetch(UT + n).then((r) => r.arrayBuffer()).catch(() => { /* majd a csatánál újra */ }); }).catch(() => { toltve = false; }); };
+let toltve = false; export const elotolt = (): void => { if (toltve) return; toltve = true; void fetch(UT('3d/3d.json')).then((r) => r.json()).then((L: Lista) => { for (const n of [...Object.keys(L.lovasok).flatMap((i) => [i + '.bin', i + '.webp']), ...Object.keys(L.targyak).map((i) => `x_${i}.bin`), 'targyak.webp', 'fak.webp', 'f_fu.jpg', 'f_sar.jpg', 'f_sar2.jpg']) void fetch(UT(`3d/${n}`)).then((r) => r.arrayBuffer()).catch(() => { /* majd a csatánál újra */ }); }).catch(() => { toltve = false; }); };
 export class Sajo {
   private gl: THREE.WebGLRenderer; private sc = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(34, 1, .5, 620);
   private sugar: GodraysPass | null = null; private fut: EffectComposer; private ao: N8AOPostPass; private nap = new THREE.DirectionalLight('#ffd2a0', 4.2);
@@ -83,7 +84,7 @@ export class Sajo {
     varo = []; this.kesz = this.epit().then(() => Promise.all(varo)).then(() => { if (!this.el) return; this.keszvan = true; this.csapatok(); for (let i = 0; i < (this.cs ? (this.allo ? 190 : 12) : this.allo ? 810 : 540); i++) this.lep(1 / 30); this.lathato(); if (this.allo) { for (let i = 0; i < 40; i++) this.resz.update(.1); this.kovet(99); this.rajz(0); } else this.kovet(99); });
   }
   private async epit(): Promise<void> {
-    const L = await (await fetch(UT + '3d.json')).json() as Lista, bin = async (n: string): Promise<ArrayBuffer> => (await fetch(`${UT}${n}.bin`)).arrayBuffer();
+    const L = await (await fetch(UT('3d/3d.json'))).json() as Lista, bin = async (n: string): Promise<ArrayBuffer> => (await fetch(UT(`3d/${n}.bin`))).arrayBuffer();
     const ids = Object.keys(L.lovasok), bufs = await Promise.all(ids.map(bin)); if (!this.el) return;
     ids.forEach((id, t) => this.testek.push(this.test(id, L.lovasok[id]!, bufs[t]!)));
     const tn = Object.keys(L.targyak), tb = await Promise.all(tn.map((n) => bin('x_' + n))); if (!this.el) return;

@@ -2,6 +2,7 @@
 /** A bevezető 3–6. jelenete (24–71 mp): kelet, a kán levele, tábortüzek, a király asztala. Ugyanaz a felvétel folytatódik: a fény vezet át egyikből a másikba, a lámpásból gyertyaláng lesz, a parázsból tábortűz.
  *  Anyagok: scripts/intro_kepek2.py. A térkép mértéke ugyanaz, mint a film.ts-ben; az asztal és a tábor külön helyen áll a térben. */
 import * as THREE from 'three';
+import { KONNYU } from '../ut';
 import { KOZOS, SIMA_V, kozt, sima, veg, zaj1 } from './filmkozos';
 
 /** Az asztal és a gyertya helye a levélnél, a tábor közepe. */
@@ -116,7 +117,7 @@ export interface Allas { p: THREE.Vector3; c: THREE.Vector3; fok: number; rek: n
 
 export class Folytatas {
   readonly kelet = new THREE.Group(); readonly tabor = new THREE.Group(); readonly asztal = new THREE.Group(); readonly eg: THREE.Mesh; private levelM!: THREE.Mesh; private hajt = new THREE.Group(); private acel!: THREE.Mesh; private ko!: THREE.Mesh; private pec!: THREE.ShaderMaterial;
-  private arnyRT = new THREE.WebGLRenderTarget(2048, 2048, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); private arnyCam = new THREE.PerspectiveCamera(148, 1, .12, 24); private melyM: THREE.ShaderMaterial; private arnyS = new THREE.Scene(); private levelMely!: THREE.ShaderMaterial; private messzi = new THREE.Color(900, 900, 900);
+  private arnyRT = new THREE.WebGLRenderTarget(KONNYU ? 1024 : 2048, KONNYU ? 1024 : 2048, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); private arnyCam = new THREE.PerspectiveCamera(148, 1, .12, 24); private melyM: THREE.ShaderMaterial; private arnyS = new THREE.Scene(); private levelMely!: THREE.ShaderMaterial; private messzi = new THREE.Color(900, 900, 900);
   readonly u = { uE1: { value: new THREE.Vector3() }, uE2: { value: new THREE.Vector3() }, uKel: { value: 0 }, uHo: { value: 0 }, uCs: { value: 0 }, uIz: { value: 0 }, uT0: { value: 0 }, uV: { value: Array.from({ length: 20 }, () => new THREE.Vector4()) }, uLamp: { value: new THREE.Vector3() }, uMag: { value: 1000 }, uTab: { value: TAB }, tAf: { value: this.arnyRT.texture }, uAf: { value: new THREE.Matrix4() }, uVo: { value: new THREE.Vector3() }, uVg: { value: 0 }, uAsz: { value: 0 }, uAo: { value: [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()] }, uEs: { value: 0 }, uHely: { value: new THREE.Vector3(-.75, 0, 44.1) }, uAt: { value: 0 } };
   private kozos: Record<string, THREE.IUniform>; private varos: [number, number, number, number][] = [];
   private any(v: string, f: string, u: object = {}, x: object = {}): THREE.ShaderMaterial { return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: v, fragmentShader: f, uniforms: { ...this.kozos, ...this.u, ...u }, ...x }); }

@@ -1,7 +1,7 @@
 # Licencek
 
 Minden külső elem, ami a tatárjárás-változatban benne van. Csak kereskedelmi használatra is engedett elem szerepelhet itt.
-A képeket csak kivágtuk és kicsinyítettük. Az átalakított CC BY-SA képek is CC BY-SA alatt maradnak.
+A képeket csak kivágtuk és kicsinyítettük. Az átalakított CC BY-SA képek is CC BY-SA alatt maradnak. A `web/public/m/k` mappában ugyanezek a képek vannak kisebb méretben, telefonra (`scripts/konnyu_kepek.py`), ugyanazzal a licenccel.
 
 ## Képek (Wikimedia Commons)
 
