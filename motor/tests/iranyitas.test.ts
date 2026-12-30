@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../engine/actions';
 import { makeUnits, newArmy } from '../engine/helpers';
 import type { GameState } from '../engine/types';
-import { BEL, KI, T, TARTOMANYOK } from '../k1241/adat';
+import { BEL, KI, SZOMSZED, T, TARTOMANYOK } from '../k1241/adat';
 import { celok, csataEselyek, elelemIg, helyJoslat, kiralyKorok, lepesVeszely, taborIdo, tamadasTerv } from '../k1241/latvany';
 import { ujJatek } from '../k1241/kezdet';
 import { engedFold } from '../k1241/kulhon';
 import { most } from '../../web/src/jatek/most';
 import { tilt } from '../k1241/lepes';
-import { k, tett } from '../k1241/szabaly';
+import { jarhat, k, tett } from '../k1241/szabaly';
 import type { Oszlop } from '../k1241/tipus';
 const uj = (mag = 'i'): GameState => { const s = ujJatek(mag, 'kozepes', 1240); k(s).jelenetek = []; s.turn = 4; return s; };
 const kir = (s: GameState, p: number, n = 16): void => { const q = k(s); q.kiraly.hol = p; const a = s.armies[q.kiraly.sereg!]!; a.province = p; a.units = makeUnits('knights', n); };
@@ -46,5 +46,13 @@ describe('irányítás', () => {
   it('a kis sereg veszélyét előre jelzi, a csata válaszai más-más esélyt adnak', () => {
     const s = uj(), q = k(s), o = q.horda.oszlopok[0]!; o.belep = 3; o.hol = T['Bihar–Szabolcs']!; s.armies[o.fo]!.province = o.hol; kir(s, T.Csanád!, 2); const sz = BEL.find((p) => p === T['Borsod–Újvár'])!; expect(lepesVeszely(s, sz).esely).toBeGreaterThan(.5);
     kir(s, T.Csanád!, 14); q.csata = { hol: o.hol, honnan: T.Csanád!, tatarTamadt: false, oszlop: 'batu', tatarok: [o.fo], fosereg: true, bek: false, csali: false, mult: 1, hatral: 'valodi', terv: [] }; const e = csataEselyek(s); expect(e).toHaveLength(3); expect(new Set(e.map((x) => Math.round(x[0] * 100))).size).toBeGreaterThan(1);
+  });
+  it('a tatárt meg lehet fogni: a kitérés esélye csökken, ha kevés az út, üldözöd vagy ostromol, és ha nincs út, megütközik', () => {
+    const s = uj('kiter'), q = k(s), o = q.horda.oszlopok[0]!, cel = T.Zala!, h = SZOMSZED[cel]!.find((n) => TARTOMANYOK[n]!.bel && jarhat(n, cel))!; for (const a of Object.values(s.armies)) if (a.id !== q.kiraly.sereg && a.id !== o.fo) delete s.armies[a.id]; for (const x of Object.values(q.urak)) { x.sereg = null; x.cel = null; } kir(s, h, 40);
+    const f = s.armies[o.fo]!; f.province = cel; f.units = f.units.slice(0, 2); o.hol = cel; o.belep = 1; const alap = tamadasTerv(s, cel)!; expect(alap.esely).toBeGreaterThan(.6); expect(alap.kiter.esely).toBeGreaterThan(.3); expect(alap.kiter.okok).toEqual([]);
+    o.kitert = s.turn; const uld = tamadasTerv(s, cel)!.kiter; expect(uld.esely).toBeLessThan(alap.kiter.esely); expect(uld.okok).toContain('uldozott'); delete o.kitert;
+    q.t[cel]!.ostrom = .3; expect(tamadasTerv(s, cel)!.kiter.okok).toContain('ostromol'); q.t[cel]!.ostrom = 0;
+    const zar = (p: number): void => { newArmy(s, KI.nyugat!, p, makeUnits('knights', 1)); }; for (const p of alap.kiter.hova.slice(1)) zar(p); const egy = tamadasTerv(s, cel)!.kiter; expect(egy.hova).toEqual([alap.kiter.hova[0]]); expect(egy.okok).toContain('egyUt'); expect(egy.esely).toBeLessThan(alap.kiter.esely);
+    zar(alap.kiter.hova[0]!); const n = tamadasTerv(s, cel)!.kiter; expect(n.esely).toBe(0); expect(n.okok).toEqual(['bekeritve']); expect(applyAction(s, { t: 'mozog', hova: cel }).ok).toBe(true); expect(q.csata).not.toBeNull();
   });
 });

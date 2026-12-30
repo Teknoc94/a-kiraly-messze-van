@@ -76,6 +76,8 @@ export interface Oszlop {
   cel: CelFajta; megtorpan: number;
   /** Hányszor tartották fel a hágóban? Háromszor után máshol keres prédát. */
   fel?: number; elment?: boolean;
+  /** Melyik körben tért ki utoljára a csata elől? */
+  kitert?: number;
 }
 export interface Fogas { f: FogasFajta; oszlop: OszlopId; hol: number; kor: number }
 export type LevelJegy = 'pecset' | 'kelt' | 'kez' | 'futar';

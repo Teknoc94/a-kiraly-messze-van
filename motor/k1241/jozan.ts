@@ -6,7 +6,7 @@
 import type { GameState, PlayerId } from '../engine/types';
 import { BEL, EPITES, KI, KIRALY, KOTONY, SZOMSZED, URAK, hatar, SZAM } from './adat';
 import { varhatoPenz } from './kor';
-import { kiterEsely, penzAr, tilt } from './lepes';
+import { kiteres, penzAr, tilt } from './lepes';
 import { birtok, db, elfogEsely, eloSereg, epitMunka, esely, evszak, fazis, feltetel, jarhat, k, kapu, kedv, keszKor, kiralyiHad, korona, latott, oszlopa, tatarok, vedok, veszely, rontasHoz } from './szabaly';
 import type { Lepes } from './tipus';
 
@@ -43,7 +43,7 @@ export function jozan(s: GameState, l: Lepes): Szo[] {
         if (!ismert) r.push({ fok: 2, id: 'nemLattatok', ki: szolo(s, nador), p: l.hova });
         else if (fo && hivott > 0) r.push({ fok: 2, id: 'felHad', ki: szolo(s, nador), n: Math.round(e.esely * 100), m: hivott });
         else if (e.esely < .4) r.push({ fok: 2, id: folyo ? 'folyonAt' : 'tulero', ki: szolo(s, nador), n: Math.round(e.esely * 100), m: Math.round(e.tamVeszt * 100) });
-        else r.push({ fok: 1, id: 'esely', n: Math.round(e.esely * 100), m: Math.round(kiterEsely(e.esely) * 100) });
+        else r.push({ fok: 1, id: 'esely', n: Math.round(e.esely * 100), m: Math.round(kiteres(s, l.hova, ell, e.esely).esely * 100) });
       } else if (!evszak(s) && n >= 5 && q.t[l.hova]!.elelem + q.t[l.hova]!.raktar < 1) r.push({ fok: 2, id: 'nincsElelem', ki: 'tarnok', p: l.hova, n });
       break;
     }

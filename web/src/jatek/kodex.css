@@ -167,3 +167,11 @@ section{border-top:1px solid rgba(58,36,18,.26)}
 /* a fejléc gombjai soha nem szorulhatnak le: előbb a zene címe, aztán a háborúból hátralévő idő tűnik el, végül a visszaszámláló rövidül */
 @media(min-width:701px){.fent>button{flex:none}.fent>.vissza{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
 @media(min-width:701px) and (max-width:1380px){.fent .zenegomb small{display:none}}@media(min-width:701px) and (max-width:1180px){.fent .vissza small{display:none}}
+
+/* Támadóablak: a cím, az esély és a gombok mindig látszanak, csak a két sereg listája gördül. */
+.tamadas{display:flex;flex-direction:column}.jatek .tamadas{overflow:hidden}.tamadas>:is(h2,p,.gombok){flex:none}.tamadas .ketoldal{flex:0 1 auto;min-height:0;overflow:auto}.tamadas .eselyszam{position:sticky;top:0}
+@media(max-height:760px){.jatek .tamadas{padding:.8rem 1.1rem}.tamadas .ketoldal{margin-top:.2rem}.tamadas .gombok{margin-top:.5rem}.tamadas .eselyszam b{font-size:3.4rem;padding-bottom:.1rem}.tamadas .oldal li{padding:.1rem 0}.tamadas .oldal img{width:1.7rem;height:2.1rem}.tamadas .oldal .osszeg{font-size:1.6rem;margin:0}.tamadas .oldal h3{margin:0}}
+@media(max-height:480px){.jatek .tamadas h2{font-size:1.4rem}.jatek .tamadas h2+p{display:none}.tamadas .eselyszam b{font-size:2.6rem}}
+/* Telefon: a jelek gombja a kétsoros fejléc alatt áll. */
+@media(max-width:700px){.keskeny .kozep{top:calc(var(--fent) + .5rem)}}
+@media(max-width:700px){.tamadas .ketoldal{grid-template-columns:1fr;gap:.5rem}.tamadas .eselyszam{order:0;position:static;max-width:none;display:grid;grid-template-columns:auto 1fr;gap:0 .8rem;align-items:center;text-align:left}.tamadas .eselyszam .okok{grid-column:1/-1;display:flex;margin:.2rem 0;padding:.2rem 0}.tamadas .tulold{order:1}.tamadas .oldal.mi{order:2}.tamadas .oldal.mi ul{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}.tamadas .gombok button{padding:.35rem .6rem}}

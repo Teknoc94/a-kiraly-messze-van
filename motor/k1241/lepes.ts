@@ -2,7 +2,7 @@
 /** A játékos lépései. Előbb a tiltás (okkal), aztán az ár, végül a hatás: aki tiltott lépést kér, annál semmi nem változik. */
 import { clamp } from '../engine/helpers';
 import type { ActionResult } from '../engine/actions';
-import type { GameState } from '../engine/types';
+import type { Army, GameState } from '../engine/types';
 import { AR, EPITES, FRIGYES, HAGO_KAPUK, KIRALY, KOTONY, NEM_ADHATO, SIET, SZAM, SZOMSZED, TARTOMANYOK, URAK, korAdat } from './adat';
 import { csataNyit, urRng } from './harc';
 import { VALASZOK, valasztJelenet } from './jelenetek';
@@ -86,8 +86,22 @@ export function tilt(s: GameState, l: Lepes): string | null {
   }
 }
 
-/** Mekkora eséllyel térnek ki a csata elől, ha `e` az esélyed? A felület is ezt írja ki. */
+/** Mekkora eséllyel térnek ki a csata elől, ha `e` az esélyed, és szabad az útjuk? */
 export const kiterEsely = (e: number): number => (e <= .5 ? 0 : Math.min(.8, .3 + (e - .5) * 1.2));
+export interface Kiteres { esely: number; /** Merre mehetnek. */ hova: number[]; okok: ('bekeritve' | 'egyUt' | 'uldozott' | 'ostromol')[] }
+/**
+ * Kitérnek-e, és merre? A színlelt vagy valódi visszavonulás a tatár harcmód része, ezért nyílt terepen gyakori.
+ * De meg lehet fogni őket: ha minden út zárva (a te hadaid, őrzött folyó), nincs hová menniük; egyetlen kijáraton,
+ * várostrom közben vagy rögtön egy előző kitérés után nehezebben szabadulnak. A felület is ezt írja ki.
+ */
+export function kiteres(s: GameState, hova: number, t: Army[], e: number): Kiteres {
+  const honnan = k(s).kiraly.hol, ovek = t[0]!.owner, l = SZOMSZED[hova]!.filter((n) => n !== honnan && tatarJarhat(s, hova, n, false) && !Object.values(s.armies).some((a) => a.province === n && a.units.length && a.owner !== ovek)), okok: Kiteres['okok'] = [], fo = t.map((a) => oszlopa(s, a.id)).find((o, i) => o?.fo === t[i]!.id);
+  let p = kiterEsely(e); if (p === 0) return { esely: 0, hova: l, okok }; if (!l.length) return { esely: 0, hova: l, okok: ['bekeritve'] };
+  if (l.length === 1) { p *= .5; okok.push('egyUt'); }
+  if (t.some((a) => { const o = oszlopa(s, a.id); return o?.kitert !== undefined && s.turn - o.kitert <= 1; })) { p *= .4; okok.push('uldozott'); }
+  if (fo && k(s).t[hova]!.ostrom > 0) { p *= .5; okok.push('ostromol'); }
+  return { esely: p, hova: l, okok };
+}
 
 /** Elindít egy urat a hadával. Visszaadja, hány csapat indult el. */
 export function indul(s: GameState, ur: number, hova: number): number {
@@ -163,8 +177,8 @@ function hat(s: GameState, l: Lepes): void {
         const o = oszlopa(s, t[0]!.id)!, fosereg = t.some((a) => a.id === o.fo), csali = q.horda.fogas?.f === 'csali' && q.horda.fogas.hol === l.hova;
         for (const a of had) a.moved = true;
         // a rossz csatát kerülik: ha gyengébbnek érzik magukat, elvonulnak előled, ha van hová
-        const e = esely(s, had, t, l.hova, feltetel(s, false, honnan, l.hova, { kiralyi: true, csali, batu: o.id === 'batu' && fosereg }), 60).esely, hova = SZOMSZED[l.hova]!.filter((n) => n !== honnan && tatarJarhat(s, l.hova, n, false) && !Object.values(s.armies).some((a) => a.province === n && a.units.length && a.owner !== t[0]!.owner));
-        if (!csali && hova.length && e > .5 && urRng(s).chance(kiterEsely(e))) { const h = urRng(s).pick(hova); for (const a of t) { a.province = h; const x = oszlopa(s, a.id); if (x && x.fo === a.id) x.hol = h; } hir(s, { f: 'kitert', p: h, honnan: l.hova, oszlop: o.id, fontos: true }); }
+        const e = esely(s, had, t, l.hova, feltetel(s, false, honnan, l.hova, { kiralyi: true, csali, batu: o.id === 'batu' && fosereg }), 60).esely, ki = kiteres(s, l.hova, t, e);
+        if (!csali && ki.esely > 0 && urRng(s).chance(ki.esely)) { const h = urRng(s).pick(ki.hova); for (const a of t) { a.province = h; const x = oszlopa(s, a.id); if (x && x.fo === a.id) x.hol = h; if (x) x.kitert = s.turn; } hir(s, { f: 'kitert', p: h, honnan: l.hova, oszlop: o.id, fontos: true }); }
         else { csataNyit(s, { hol: l.hova, honnan, tatarTamadt: false, oszlop: o.id, tatarok: t.map((a) => a.id), fosereg, bek: false, csali }); return; }
       }
       for (const a of had) if (s.armies[a.id]) { a.province = l.hova; a.moved = true; }

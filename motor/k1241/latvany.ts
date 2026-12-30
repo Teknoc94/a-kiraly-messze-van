@@ -5,7 +5,8 @@ import type { Army, GameState, PlayerId } from '../engine/types';
 import { csataEsely } from './harc';
 import { varhatoPenz } from './kor';
 import { levelSzerint } from './level';
-import { kiterEsely, seregUt, tilt } from './lepes';
+import { kiteres, seregUt, tilt } from './lepes';
+import type { Kiteres } from './lepes';
 import { db, elfogEsely, eloSereg, esely, evszak, feltetel, jonne, k, kedv, kiralyiHad, latott, oszlopa, otthona, partos, tatarJarhat, tatarok, ut, vedok, veszely } from './szabaly';
 import type { Oszlop } from './tipus';
 
@@ -17,7 +18,7 @@ export function ismert(s: GameState, a: Army): { had: Army; becsles: boolean } {
 }
 export interface Ok2 { id: string; jo: boolean; n?: number; ki?: PlayerId }
 export interface Segito { ki: PlayerId; n: number; kor: number }
-export interface Tamadasterv { /** Ha ott maradsz: hány csapat csaphat le rád a szomszédból még ebben a körben, és mekkora eséllyel vernek meg. */ utana: { n: number; esely: number } | null; hova: number; esely: number; becsles: boolean; kiter: number; mieink: Army[]; ovek: Army[]; vesztnk: number; okok: Ok2[]; segit: Segito[] }
+export interface Tamadasterv { /** Ha ott maradsz: hány csapat csaphat le rád a szomszédból még ebben a körben, és mekkora eséllyel vernek meg. */ utana: { n: number; esely: number } | null; hova: number; esely: number; becsles: boolean; kiter: Kiteres; mieink: Army[]; ovek: Army[]; vesztnk: number; okok: Ok2[]; segit: Segito[] }
 /** Kik csapnának le együtt ide, ha ez az oszlop támad? Az országban a szomszédos főseregek külön vonulnak, de együtt ütnek (ugyanaz a szabály, mint a hordánál). */
 function egyuttUt(s: GameState, o: Oszlop, hova: number): Army[] {
   const a = eloSereg(s, o.fo)!, p = eloSereg(s, o.portya), bel = TARTOMANYOK[a.province]!.bel, l = p && (!bel || p.province === hova || p.province === a.province) ? [a, p] : [a]; if (!bel) return l;
@@ -47,7 +48,7 @@ export function tamadasTerv(s: GameState, hova: number): Tamadasterv | null {
   if (db(had) >= db(ovek) * 1.6) okok.unshift({ id: 'tobben', jo: true, n: db(had) - db(ovek) }); else if (db(ovek) > db(had)) okok.unshift({ id: 'kevesebben', jo: false, n: db(ovek) - db(had) });
   if (q.allas === 'roham') okok.push({ id: 'rohamra', jo: true });
   const segit = Object.entries(q.urak).flatMap(([u, x]): Segito[] => { const sereg = eloSereg(s, x.sereg); return x.el && sereg && x.cel !== null && sereg.province !== h ? [{ ki: +u, n: sereg.units.length, kor: korokIg(s, sereg.province, x.cel) ?? 99 }] : []; }).filter((x) => x.kor < 99).sort((x, y) => x.kor - y.kor);
-  const kiter = kiterEsely(e.esely), cs = csapas(odaleptetve(s, hova), hova, kiter > .5 ? t : []);
+  const kiter = kiteres(s, hova, t, e.esely), cs = csapas(odaleptetve(s, hova), hova, kiter.esely > .5 ? t : []);
   return { hova, utana: cs.ki ? { n: cs.n, esely: cs.esely } : null, esely: e.esely, becsles: i.some((x) => x.becsles), kiter, mieink: had, ovek, vesztnk: e.tamVeszt, okok: okok.slice(0, 3), segit };
 }
 /** Hány kör alatt ér oda egy úr hada? 0: már ott van. Null: nincs út. */

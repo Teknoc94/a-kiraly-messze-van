@@ -57,17 +57,17 @@ const KEZDET = process.argv[5] === '1238' ? 1238 : 1240, N = Number(process.argv
 const valasz = (s: GameState, stil: string, i: number): number => { const j = s.k1241!.jelenetek[0]!; if (stil === 'tetlen') return 2; if (stil === 'hodol' && j.id === 'kan') return 0; if (j.id === 'kan') return 2; if (j.id === 'csata1') return s.k1241!.csata!.bek ? 2 : 0; if (j.id === 'csata2') return s.k1241!.csata!.fosereg ? 2 : 0; if (j.id === 'csata3') return 0; if (j.id === 'futas') return 1; return i % 3; };
 for (const [nev, st] of Object.entries(STILUS)) {
   if (process.argv[4] && process.argv[4] !== nev) continue; if (!process.argv[4] && ['epito', 'harcos', 'kovetes', 'bolond'].includes(nev)) continue;
-  const ki: Record<string, number> = {}; let nep = 0, csata = 0, at = 0, gy = 0, sum = 0, tobb = 0; const ke: number[] = [];
+  const ki: Record<string, number> = {}; let nep = 0, csata = 0, at = 0, gy = 0, sum = 0, tobb = 0, roham = 0, kitert = 0; const ke: number[] = [];
   for (let i = 0; i < N; i++) {
     const s = ujJatek(`p${i}`, NEH, KEZDET); let g = 0;
     while (s.phase !== 'ended' && g++ < 400) {
       if (s.k1241!.jelenetek.length) { if (s.k1241!.jelenetek[0]!.id === 'csata1') { const e = csataEsely(s); sum += e; tobb = Math.max(tobb, e); gy++; } applyAction(s, { t: 'valaszt', n: valasz(s, nev, i + g) }); continue; }
-      for (const l of st(s)) if (!s.k1241!.jelenetek.length && !tilt(s, l)) applyAction(s, l);
+      for (const l of st(s)) if (!s.k1241!.jelenetek.length && !tilt(s, l)) { const tam = l.t === 'mozog' && tatarok(s, l.hova).length > 0, r = applyAction(s, l); if (tam) { roham++; if (r.effects.some((x) => x.e === 'k1241' && x.hir.f === 'kitert')) kitert++; } }
       if (!s.k1241!.jelenetek.length && !s.k1241!.vege) { const r = applyAction(s, { t: 'korVege' }); if (!r.ok) throw new Error(r.error); }
     }
     if (g >= 400) throw new Error('nem ér véget'); const v = s.k1241!.vege!, kulcs = v.kimenet + (s.turn > 20 ? `+${v.epult.fok}` : ''); ki[kulcs] = (ki[kulcs] ?? 0) + 1; nep += v.nep; ke.push(v.nep); if (s.k1241!.atkelt) at++; csata += s.k1241!.csatak;
   }
   const rend = Object.entries(ki).sort((a, b) => b[1] - a[1]).map(([a, b]) => `${a} ${Math.round(b / N * 100)}%`).join(', '), p = (x: number): string => ke.sort((a, b) => a - b)[Math.floor(N * x)]!.toFixed(0);
-  console.log(`${nev.padEnd(9)} ${rend}\n          nép 10/50/90%: ${p(.1)}/${p(.5)}/${p(.9)} · csata ${(csata / N).toFixed(1)} · átkelt ${Math.round(at / N * 100)}% · nagy csata ${(gy / N).toFixed(1)}, kezdő esély átlag ${gy ? Math.round(sum / gy * 100) : 0}%, legnagyobb ${Math.round(tobb * 100)}%`);
+  console.log(`${nev.padEnd(9)} ${rend}\n          nép 10/50/90%: ${p(.1)}/${p(.5)}/${p(.9)} · csata ${(csata / N).toFixed(1)} · átkelt ${Math.round(at / N * 100)}% · nagy csata ${(gy / N).toFixed(1)}, kezdő esély átlag ${gy ? Math.round(sum / gy * 100) : 0}%, legnagyobb ${Math.round(tobb * 100)}% · te támadsz ${(roham / N).toFixed(1)}, kitérnek ${roham ? Math.round(kitert / roham * 100) : 0}%`);
 }
 void KIRALY; void KOTONY; void ajanlatEsely; void eloSereg; void kedv;
