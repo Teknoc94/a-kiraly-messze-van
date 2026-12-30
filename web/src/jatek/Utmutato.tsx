@@ -1,32 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/** Rövid, kihagyható útmutató az első két körben. Megmutatja, hová kattints; a lépést te teszed meg, ő csak figyeli. */
+/** Rövid, kihagyható útmutató az első körökben. Megmutatja, hová kattints; a lépést te teszed meg, ő csak figyeli. */
 import { useEffect, useRef } from 'react';
 import type { GameState, PlayerId } from '../../../motor/engine/types';
-import { ELSO_KOR, KI, KIRALY, T } from '../../../motor/k1241/adat';
-import { TERV_AR } from '../../../motor/k1241/terv';
+import { ELSO_KOR, HAGO_KAPUK, KI, T } from '../../../motor/k1241/adat';
 import { sz, szk } from './szoveg';
 
 export interface UtHelyzet { s: GameState; had: string | null; ember: PlayerId | null; kij: number | null }
-interface UtLepes { id: string; kor: number; hol: string[]; kesz: (h: UtHelyzet) => boolean }
-const PEST = T.Pest!, elt = (n: string): string => `.jobb [data-l=${n}]:not([disabled])`;
-const elso = (s: GameState): number => (s.k1241!.kezdet ? ELSO_KOR : 1), ideje = (l: UtLepes, s: GameState): number => (l.kor === 1 ? elso(s) : l.kor);
-/** Itt az ideje? A hadba hívást csak 1240 telén mutatja, addig csendben vár. */
+interface UtLepes { id: string; /** 0: a játszma első körétől, különben az adott körtől */ kor: number; hol: string[]; kesz: (h: UtHelyzet) => boolean }
+const UNG = T['Ung–Borsova']!, elso = (s: GameState): number => (s.k1241!.kezdet ? ELSO_KOR : 1), ideje = (l: UtLepes, s: GameState): number => l.kor || elso(s);
+/** Itt az ideje? A hadba hívást csak 1240 őszétől mutatja, addig csendben vár. */
 export const utIdeje = (i: number, s: GameState): boolean => !!UTMUTATO[i] && ideje(UTMUTATO[i], s) <= s.turn;
-/** A `hol` sorrendben próbál: az első látható helyet emeli ki. */
+/** Négy valódi lépés. A `hol` sorrendben próbál: az első látható helyet emeli ki. */
 export const UTMUTATO: UtLepes[] = [
-  { id: 'kiraly', kor: 1, hol: ['[data-babu=kiraly]'], kesz: (h) => h.had === 'kiraly' },
-  { id: 'ember', kor: 1, hol: ['.ember[data-ur=nyugat]', '[data-g=emberek]'], kesz: (h) => h.ember !== null },
-  { id: 'megnyer', kor: 1, hol: [elt('megnyer'), '.ember[data-ur=nyugat]', '[data-g=emberek]'], kesz: (h) => h.s.k1241!.lepes < 3 },
-  { id: 'terv', kor: 1, hol: ['.jobb [data-l=terv]:not([disabled])', '[data-g=vonal]', '[data-g=orszag]'], kesz: (h) => !!h.s.k1241!.terv || h.s.players[KIRALY]!.gold < TERV_AR[0] || h.s.k1241!.lepes < 1 },
-  { id: 'korvege', kor: 1, hol: ['[data-g=korvege]'], kesz: (h) => h.s.turn > elso(h.s) },
-  { id: 'pest', kor: 2, hol: [`.nev[data-p="${PEST}"]`, `.varjel[data-p="${PEST}"]`], kesz: (h) => h.kij === PEST },
-  { id: 'hivas', kor: 2, hol: [elt('hivas'), `.nev[data-p="${PEST}"]`, `.varjel[data-p="${PEST}"]`], kesz: (h) => h.s.k1241!.urak[KI.kalman!]!.hivtad || Object.values(h.s.k1241!.urak).some((u) => u.sereg !== null) },
-  { id: 'indul', kor: 2, hol: ['[data-g=korvege]'], kesz: (h) => h.s.turn > 2 },
+  { id: 'kiraly', kor: 0, hol: ['[data-babu=kiraly]'], kesz: (h) => h.had === 'kiraly' || !!h.s.k1241!.vonult },
+  { id: 'hago', kor: 0, hol: [`[data-hagoj="${UNG}"]`], kesz: (h) => h.s.k1241!.utcel != null || !!h.s.k1241!.vonult || HAGO_KAPUK.includes(h.s.k1241!.kiraly.hol) },
+  { id: 'torlasz', kor: 0, hol: ['.helylap [data-l=torlasz]:not([disabled])', `[data-hagoj="${UNG}"]`], /* az Ung–Borsova fölötti hágón egy torlasz már a kezdéskor áll */ kesz: (h) => HAGO_KAPUK.reduce((n, p) => n + h.s.k1241!.t[p]!.torlasz, 0) > 1 },
+  { id: 'hivas', kor: 1, hol: ['[data-g=idehiv]', '[data-g=hivas]'], kesz: (h) => h.s.k1241!.urak[KI.kalman!]!.hivtad || Object.values(h.s.k1241!.urak).some((u) => u.sereg !== null) },
 ];
-/** Hol tart? Csak előre megy, és a második kör után vége (-1). */
+/** Hol tart? Csak előre megy; amit három körig nem tettél meg, azt elengedi. A végén -1. */
 export function utmutatoLep(i: number, h: UtHelyzet): number {
-  if (i < 0 || h.s.turn > 2) return -1; let n = i;
-  while (n < UTMUTATO.length && (ideje(UTMUTATO[n]!, h.s) < h.s.turn || UTMUTATO[n]!.kesz(h))) n++; return n >= UTMUTATO.length ? -1 : n;
+  if (i < 0 || h.s.turn > 4) return -1; let n = i;
+  while (n < UTMUTATO.length && (h.s.turn > ideje(UTMUTATO[n]!, h.s) + 3 || UTMUTATO[n]!.kesz(h))) n++; return n >= UTMUTATO.length ? -1 : n;
 }
 export function Utmutato({ i, kihagy }: { i: number; kihagy: () => void }) {
   const l = UTMUTATO[i]!, gy = useRef<HTMLDivElement>(null), bu = useRef<HTMLDivElement>(null);

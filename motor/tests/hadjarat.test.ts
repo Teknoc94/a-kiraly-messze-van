@@ -3,7 +3,7 @@ import { applyAction } from '../engine/actions';
 import type { GameState } from '../engine/types';
 import { BEL, ELSO_KOR, KI, KIRALY, KOROK, KOTONY, T } from '../k1241/adat';
 import { hullam } from '../k1241/hullam';
-import { VALASZOK } from '../k1241/jelenetek';
+import { KINALT, VALASZOK } from '../k1241/jelenetek';
 import { ujJatek } from '../k1241/kezdet';
 import { tilt } from '../k1241/lepes';
 import { db } from '../k1241/szabaly';
@@ -44,6 +44,12 @@ it('minden új jelenet mindhárom válasza mást hagy maga után: két és hat k
   // ahol a szerencse is szól bele (a szökött rusz tévedhet is), ott öt magból legalább háromnál kell három különböző jövő
   const jovok = (id: typeof uj_[number], mag: string, k: number): number => { const alap = megy(uj(mag), () => 0, kor[id] ?? -3); if (alap.k1241!.vege) return 3; alap.k1241!.jelenetek = []; if (id !== 'kunbe') alap.k1241!.kunok = 'vendeg'; return new Set([0, 1, 2].map((n) => { const s = structuredClone(alap), cel = s.turn + k; s.k1241!.jelenetek = [{ id, p: T.Pest! }]; VALASZOK[id][n]!(s, s.k1241!.jelenetek[0]!); s.k1241!.jelenetek = []; megy(s, () => 1, cel); return nyom(s); })).size; };
   for (const id of uj_) for (const k of [2, 6]) { if (id === 'rusz') expect(['a', 'b', 'c', 'd', 'e'].filter((m) => jovok(id, m, k) === 3).length, `${id} +${k}`).toBeGreaterThanOrEqual(3); else expect(jovok(id, 'kov', k), `${id} +${k}`).toBe(3); }
+});
+it('a negyedik válaszok is mást hagynak maguk után, és a már nem kínált régi válasz is érvényes marad', () => {
+  const nyom = (s: GameState): string => JSON.stringify([s.players[KIRALY]!.gold, s.k1241!.t, s.k1241!.kul, s.k1241!.urak, s.deeds, s.k1241!.hirek.map((h) => h.f), Object.values(s.armies).map((a) => [a.owner, a.province, a.units.length])]);
+  for (const id of ['haditanacs', 'hodolat', 'menekultek', 'titok2'] as const) { const l = [0, 1, 2, 3].map((n) => { const s = megy(uj('negy'), () => 0, 5); s.k1241!.kunok = 'vendeg'; s.k1241!.titok = { mi: 0, ki: 1, nyom: 2 }; s.k1241!.jelenetek = [{ id, p: T.Pest!, n: 0 }]; expect(tilt(s, { t: 'valaszt', n }), `${id} ${n}`).toBeNull(); applyAction(s, { t: 'valaszt', n }); expect(s.k1241!.jelenetek.some((j) => j.id === id), id).toBe(false); return nyom(s); }); expect(new Set(l).size, id).toBeGreaterThanOrEqual(id === 'titok2' ? 3 : 4); }
+  for (const id of Object.keys(KINALT) as (keyof typeof VALASZOK)[]) for (const n of [0, 1, 2]) { const s = megy(uj('regi'), () => 0, 4); s.k1241!.jelenetek = [{ id, p: T.Pest!, n: 0 }]; expect(tilt(s, { t: 'valaszt', n }), `${id} ${n}`).toBeNull(); }
+  const s = uj('sok'); s.k1241!.jelenetek = [{ id: 'kunbe', p: T.Pest! }]; expect(tilt(s, { t: 'valaszt', n: 3 })).toBe('k.nincsIlyen');
 });
 it('a titok három gyanúsítottja közül két nyommal mindig kiderül, ki volt az', () => {
   const kizar = [0, 1, 2]; for (const ki of [0, 1, 2]) { const l = [1, 2].map((i) => (ki + i) % 3); expect(kizar.filter((x) => !l.includes(x))).toEqual([ki]); }

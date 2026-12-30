@@ -10,7 +10,7 @@ import { Rng } from '../engine/rng';
 import type { Army, GameState } from '../engine/types';
 import { BEL, HABORU_VEGE, KIRALY, SZOMSZED, T, TARTOMANYOK } from './adat';
 import { csataNyit, csataUtan, elfog, kiut, urRng } from './harc';
-import { TISZA_NYUGAT, csata, db, eloSereg, elfogEsely, esely, evszak, falEro, feltetel, jobbPart, hir, jarhat, k, kiralyiHad, latott, tatarJarhat, tatarTav, tiszaVonal, vedok } from './szabaly';
+import { TISZA_NYUGAT, csata, db, eloSereg, elfogEsely, esely, evszak, falEro, feltetel, jobbPart, hir, jarhat, k, kiralyiHad, kiralyOtt, latott, tatarJarhat, tatarTav, tiszaVonal, vedok } from './szabaly';
 import type { CelFajta, Oszlop } from './tipus';
 
 const KULSO_UT: Record<string, string[]> = {
@@ -41,13 +41,14 @@ function kintrol(s: GameState, o: Oszlop, rng: Rng): void {
   const q = k(s), f = fo(s, o), p = portya(s, o); if (!f) return;
   if (s.turn < 1) return; // 1238–1240: még messze keleten
   if (s.turn < o.belep) {
-    const ut = KULSO_UT[o.id === 'orda' && o.kapu === T.Szepes ? 'ordaSzepes' : o.id]!, hatra = o.belep - s.turn, hely = T[ut[Math.max(0, ut.length - hatra)]!]!;
+    const ut = KULSO_UT[o.id === 'orda' && o.kapu === T.Szepes ? 'ordaSzepes' : o.id]!, hatra = o.belep - s.turn, n = Math.max(0, ut.length - hatra), hely = T[ut[n]!]!;
+    if (ut.lastIndexOf(TARTOMANYOK[f.province]!.nev) > n) return; // feltartották: áll, de vissza nem megy
     if (hely !== f.province && !TARTOMANYOK[f.province]!.bel) { const honnan = f.province; f.province = hely; o.hol = hely; if (p) p.province = hely; if (latott(s, f)) hir(s, { f: 'kozeledik', p: hely, honnan, oszlop: o.id }); }
     return;
   }
   const kapu = o.kapu, v = vedok(s, kapu), had = p ? [f, p] : [f], honnan = f.province;
   if (v.length) {
-    const fe = feltetel(s, true, honnan, kapu, { batu: o.id === 'batu', kiralyi: kiralyiHad(s, kapu).length > 0 }), e = esely(s, had, v, kapu, fe, 60).esely;
+    const fe = feltetel(s, true, honnan, kapu, { batu: o.id === 'batu', kiralyi: kiralyOtt(s, kapu) }), e = esely(s, had, v, kapu, fe, 60).esely;
     if (e < .42 || (q.karpatOr && q.t[kapu]!.torlasz > 0 && s.turn < o.belep + 2 && rng.chance(.4))) {
       // túl erős a hágó: vár, vagy máshol próbálkozik
       o.belep = s.turn + 1; if (feltart(s, o)) return; const masik = o.id === 'batu' ? T['Észak-Erdély']! : o.id === 'orda' ? (kapu === T.Szepes ? T['Trencsén–Zólyom']! : T.Szepes!) : kapu === T['Észak-Erdély'] ? T['Szeben és Barcaság']! : T['Észak-Erdély']!;
@@ -110,15 +111,15 @@ function foLep(s: GameState, o: Oszlop, rng: Rng): void {
     let kozel = 0; for (const x of q.horda.oszlopok) if (x !== o && fo(s, x) && benn(s, x)) kozel += 7 / (1 + tatarTav(s, c, x.hol, false)); r.push(['egyesul', Math.min(7, kozel) * (o.id === 'batu' ? .4 : 1)]);
     let alap = rng.range(0, 2.5) - (a.terep === 'mountain' ? 6 : a.terep === 'forest' ? 3 : 0), tamad = false;
     if (v.length && !marad) {
-      const had = egyutt(s, o, c, hol), kir = kiralyiHad(s, c).length > 0, bek = fogas?.f === 'bekerites' && fogas.hol === c, e = esely(s, had, v, c, feltetel(s, true, hol, c, { batu: o.id === 'batu', bekerites: bek, kiralyi: kir }), 60).esely;
+      const had = egyutt(s, o, c, hol), kir = kiralyOtt(s, c), bek = fogas?.f === 'bekerites' && fogas.hol === c, e = esely(s, had, v, c, feltetel(s, true, hol, c, { batu: o.id === 'batu', bekerites: bek, kiralyi: kir }), 60).esely;
       // nem ront neki elsőre a nagy seregnek: előbb gázlót keres, és ennek nyoma van
       if (e > .54 && s.turn < HABORU_VEGE && !(kir && q.csata) && (bek || had.length > 2 || db(v) < 5 || rng.chance(.35))) { r.push(['sereg', 9 + 10 * e + (kir ? 6 : 0)]); tamad = true; } else { alap -= 30; }
-    } else if (v.length && marad && s.turn < HABORU_VEGE && !(q.csata && kiralyiHad(s, c).length)) { tamad = true; r.push(['sereg', 12]); }
+    } else if (v.length && marad && s.turn < HABORU_VEGE && !(q.csata && kiralyOtt(s, c))) { tamad = true; r.push(['sereg', 12]); }
     const fok = r.reduce((x, y) => (y[1] > x[1] ? y : x)); return { hol: c, pont: alap + r.reduce((n, x) => n + x[1], 0), ok: fok[0], tamad };
   });
   const c = valaszt(rng, l), v = vedok(s, c.hol); o.cel = c.ok; if (!c.tamad && v.length && c.hol !== hol) return; // sereg ellen csak csatával mehet be
   if (c.tamad && v.length) {
-    const had = egyutt(s, o, c.hol, hol), bek = fogas?.f === 'bekerites' && fogas.hol === c.hol, kir = kiralyiHad(s, c.hol).length > 0, bekHat = bek && !(kir && q.allas === 'orseg');
+    const had = egyutt(s, o, c.hol, hol), bek = fogas?.f === 'bekerites' && fogas.hol === c.hol, kir = kiralyOtt(s, c.hol), bekHat = bek && !(kir && q.allas === 'orseg');
     // a király serege ellen nem dobókocka dönt: a két sereg szembeáll, és te vezeted a csatát
     if (kir) { if (bek && !bekHat) hir(s, { f: 'bekeritesNem', p: c.hol, fontos: true }); if (had.length > 2) hir(s, { f: 'osszefutnak', p: c.hol, oszlop: o.id, fontos: true }); csataNyit(s, { hol: c.hol, honnan: hol, tatarTamadt: true, oszlop: o.id, tatarok: had.map((a) => a.id), fosereg: true, bek: bekHat, csali: false }); return; }
     const j = csata(s, had, v, c.hol, feltetel(s, true, hol, c.hol, { batu: o.id === 'batu', bekerites: bek, kiralyi: kir })); if (bek) hir(s, { f: bekHat ? 'bekerites' : 'bekeritesNem', p: c.hol, fontos: true });

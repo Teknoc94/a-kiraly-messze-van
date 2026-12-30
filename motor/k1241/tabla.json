@@ -38,7 +38,8 @@
   {"id": 34, "nev": "Boszniai bánság", "en": "Banate of Bosnia", "szekhely": "", "lon": 18.1, "lat": 44.1, "terep": "mountain", "szint": 1, "termeszet": 0, "nepsuly": 0, "elelem": 2, "birtokos": null, "bel": false, "orszag": ["Banate of Bosnia"]},
   {"id": 35, "nev": "Szerbia", "en": "Serbia", "szekhely": "Ras", "lon": 20.55, "lat": 43.15, "terep": "mountain", "szint": 1, "termeszet": 0, "nepsuly": 0, "elelem": 2, "birtokos": null, "bel": false, "orszag": ["Kingdom of Serbia"]},
   {"id": 36, "nev": "Bulgária", "en": "Bulgaria", "szekhely": "Tirnovó", "lon": 25.62, "lat": 43.09, "terep": "hills", "szint": 1, "termeszet": 0, "nepsuly": 0, "elelem": 2, "birtokos": null, "bel": false, "sugar": 4.6},
-  {"id": 37, "nev": "Velence", "en": "Venice", "szekhely": "Velence", "lon": 12.33, "lat": 45.6, "terep": "meadow", "szint": 1, "termeszet": 0, "nepsuly": 0, "elelem": 2, "birtokos": null, "bel": false, "orszag": ["Republic of Venice"], "sugar": 1.4}
+  {"id": 37, "nev": "Velence", "en": "Venice", "szekhely": "Velence", "lon": 12.33, "lat": 45.6, "terep": "meadow", "szint": 1, "termeszet": 0, "nepsuly": 0, "elelem": 2, "birtokos": null, "bel": false, "orszag": ["Republic of Venice"], "sugar": 1.4},
+  {"id": 38, "nev": "Mazóvia", "en": "Masovia", "szekhely": "Płock", "lon": 20.6, "lat": 52.2, "terep": "meadow", "szint": 1, "termeszet": 0, "nepsuly": 0, "elelem": 2, "birtokos": null, "bel": false, "orszag": ["Duchy of Masovia"]}
  ],
  "hatarok": [
   ["Győr–Moson", "Fehérvár", "nyilt"],
@@ -133,6 +134,9 @@
   ["Szilézia", "Csehország", "hago"],
   ["Csehország", "Ausztria", "nyilt"],
   ["Boszniai bánság", "Szerbia", "hegy"],
-  ["Szerbia", "Bulgária", "hegy"]
+  ["Szerbia", "Bulgária", "hegy"],
+  ["Kis-Lengyelország", "Mazóvia", "nyilt"],
+  ["Szilézia", "Mazóvia", "nyilt"],
+  ["Halics–Volhínia", "Mazóvia", "nyilt"]
  ]
 }

@@ -17,7 +17,7 @@ const TESTVER: Tag[] = [
   { id: 'jolanta', nev: ['Jolánta', 'Yolanda'], mi: () => ['Féltestvéred. Aragónia királynéja.', 'Your half-sister. Queen of Aragon.'] },
 ];
 const GYERMEK: Tag[] = [
-  { id: 'kinga', nev: ['Kinga', 'Kinga'], kep: 'ur_kinga', mi: (t) => (t < -3 ? ['A legidősebb. Krakkó hercege kéri.', 'The eldest. The duke of Kraków asks for her.'] : ['1239 óta Boleszló krakkói herceg felesége.', 'Since 1239 the wife of Boleslaw, duke of Kraków.']) },
+  { id: 'kinga', nev: ['Kinga', 'Kinga'], kep: 'ur_kinga', mi: (t) => (t < -3 ? ['A legidősebb. Boleszláv, Sandomir hercege kéri.', 'The eldest. Bolesław, duke of Sandomierz, asks for her.'] : ['1239 óta Boleszláv sandomiri herceg jegyese vagy felesége: a források nem egyeznek.', 'Since 1239 betrothed or married to Bolesław, duke of Sandomierz: sources disagree.']) },
   { id: 'margit1', nev: ['Margit', 'Margaret'], mi: (t) => (t < 15 ? ['Veletek van.', 'She is with you.'] : ['A valóságban a menekülés alatt halt meg, Dalmáciában.', 'In truth she died in flight, in Dalmatia.']) },
   { id: 'anna', nev: ['Anna', 'Anna'], mi: (t) => (t < 16 ? ['Veletek van.', 'She is with you.'] : ['Rosztyiszlav rusz herceghez megy.', 'She marries Rostislav, a prince of Rus.']) },
   { id: 'katalin', nev: ['Katalin', 'Catherine'], mi: (t) => (t < 15 ? ['Veletek van.', 'She is with you.'] : ['A valóságban a menekülés alatt halt meg, Dalmáciában.', 'In truth she died in flight, in Dalmatia.']) },

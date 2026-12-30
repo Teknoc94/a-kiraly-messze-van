@@ -67,10 +67,11 @@ export const FAL = [0, .6, 1, 2.5, 4.2] as const;
 export const EPITES = { sanc: { ar: 8, munka: .5, szint: 1 }, foldvar: { ar: 18, munka: 2, szint: 2 }, kovar: { ar: 45, munka: 8, szint: 3 }, hegyivar: { ar: 60, munka: 9, szint: 4 }, torony: { ar: 12, munka: 2, szint: 0 }, arok: { ar: 6, munka: 1, szint: 0 }, kut: { ar: 5, munka: .5, szint: 0 }, magtar: { ar: 8, munka: 1, szint: 0 } } as const;
 export const SIET = { ar: 1.6, munka: .5 } as const;
 
-export const AR = { orseg: 12, raktar: 5, kiurit: 5, feleget: 0, torlasz: 10, felderit: 5, duna: 20, tisza: 30, karpat: 25, megnyer: 20, hivas: 5, ajanlat: 5, telepit: 15, targyal: 5 } as const;
+export const AR = { orseg: 12, raktar: 5, kiurit: 5, feleget: 0, torlasz: 10, felderit: 5, duna: 20, tisza: 30, karpat: 25, megnyer: 20, hivas: 5, ajanlat: 5, telepit: 15, targyal: 5, rend: 10 } as const;
 /** Nehézség: kezdő pénz, az urak hite a veszélyben, és hogy oszloponként hány csapattal több vagy kevesebb a tatár. A közepes az alap. */
 export const NEHEZ = { konnyu: { penz: 25, hisz: 12, had: -1, portya: 0 }, kozepes: { penz: 0, hisz: 0, had: 0, portya: 0 }, nehez: { penz: -15, hisz: -12, had: 2, portya: 1 } } as const;
 export const SZAM = {
+  maraszt: 10,
   penz: 55, zsold: 1, ado: 30, lepes: 3,
   adomany: 26, irigyseg: -4, visszavetel: -30, visszavetelMasok: -7, ajandek: 12, adoHarag: -7,
   /** Pénzrontás: elsőre ennyi, minden újabb rontás ennyivel kevesebb; utána körönként ennyi bevétel vész el. */

@@ -12,7 +12,7 @@ import { feny, tagas, type Evszak, type Feny } from './fenyek';
 const { w: W, h: H, l0: L0, l1: L1, b0: B0, b1: B1 } = racs, KX = .68, CX = 20.4, CY = 47, HW = 1100, HH = 528, HS = 1 / 5600;
 const wx = (l: number): number => (l - CX) * KX, wz = (b: number): number => CY - b;
 /** `orszag`: 0 a Magyar Királyság; ahol két különböző ország találkozik, ott vastag a határ. */
-export interface Mezo { szin: string; bel: boolean; orszag: number; hatalom: boolean; jel: 0 | 1 | 2; dult: number; sotet: boolean }
+export interface Mezo { szin: string; bel: boolean; orszag: number; hatalom: boolean; /** 1 választható, 2 kijelölt, 3 ide léphet, 4 ellenség, 5 nem mehet, 6 több kör */ jel: 0 | 1 | 2 | 3 | 4 | 5 | 6; dult: number; sotet: boolean }
 export interface TablaAdat { mezok: Mezo[]; tel: number; hideg: number; jeg: boolean; evszak: Evszak; felvonas: 1 | 2 | 3; halad: number; ho: number; /** Hány százalék él még otthon: ennyi falu áll. */ nep: number[]; fust: [number, number, number][]; tuz: [number, number][]; or: [number, number, boolean][]; /** Külpolitikai nézet: a viszony színe erősebb. */ diplo?: boolean }
 /** Hol sűrűbbek az éjjeli fények: tartomány, hely, súly. */
 const TARTOMANYOK_FENY = TARTOMANYOK.flatMap((t, p): [number, number, number, number][] => (t.bel || t.birtokos || t.nepsuly ? [[p, t.lon, t.lat, t.bel ? t.nepsuly : 3]] : []));
@@ -48,7 +48,7 @@ export class Tabla {
   private fak!: THREE.InstancedMesh; private nad!: THREE.InstancedMesh; private hazak!: THREE.InstancedMesh; private fam: number[] = []; private falu: [number, number][] = []; private nap!: THREE.DirectionalLight; private or: THREE.Points; private pu = { t: { value: 0 }, m: { value: 1 } };
   private X = 0; private Z = 0; private T = 13; private cX = 0; private cZ = -.2; private cT = 15; private el = 0; private cEl = 0; private w = 1; private h = 1; private raf = 0; private tick = 0; private elozo = 0; private piszkos = 90; private volt = false; private v3 = new THREE.Vector3();
   /** A bábuk és feliratok rétege minden kirajzolt képnél megkapja a szót. */
-  rajzolt: () => void = () => undefined; /** A kis térkép kerete figyeli. */ mozdult: () => void = () => undefined; allo = false; bal = 0; jobb = 0;
+  rajzolt: () => void = () => undefined; /** A kis térkép kerete figyeli. */ private figyelok = new Set<() => void>(); /** Szól, ha a kamera mozdult; az első hívás azonnali. */ figyel(f: () => void): () => void { this.figyelok.add(f); f(); return () => { this.figyelok.delete(f); }; } readonly kiterjedes = [L0, L1, B0, B1] as const; lent = 0; private cEy = 0; allo = false; bal = 0; jobb = 0;
   constructor(cv: HTMLCanvasElement) {
     this.gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); this.gl.toneMapping = THREE.NoToneMapping; this.S.background = new THREE.Color('#0d1114');
     this.pal.minFilter = this.pal.magFilter = THREE.NearestFilter; this.u.tP.value = this.pal;
@@ -61,9 +61,9 @@ export class Tabla {
   async tolt(): Promise<void> {
     const [szin, normal, maszk, hatar, fsz, fir, tid, talaj, m] = await Promise.all([kep('szin', true), kep('normal', false), kep('maszk', false), kep('hatar', false), kep('fak', true), kep('fakn', false), new THREE.TextureLoader().loadAsync(UT('terkep/t41_id.png')), new THREE.ImageLoader().loadAsync(UT('terkep/t41_talaj.webp')), fetch(UT('terkep/t41_magas.bin')).then((r) => { if (!r.ok) throw new Error('Hiányzik a térkép domborzata.'); return r.arrayBuffer(); })]);
     this.mag = new Uint16Array(m); this.u.tM.value = maszk;
-    if (KONNYU) tid.format = THREE.RedFormat; tid.minFilter = tid.magFilter = THREE.NearestFilter; tid.generateMipmaps = false; tid.unpackAlignment = 1; this.u.tI.value = tid; this.u.tH.value = hatar; for (const x of [fsz, fir]) { x.premultiplyAlpha = true; x.anisotropy = 4; x.needsUpdate = true; }
+    if (KONNYU) tid.format = THREE.RedFormat; tid.minFilter = tid.magFilter = THREE.NearestFilter; tid.generateMipmaps = false; tid.unpackAlignment = 1; this.u.tI.value = tid; this.azon = tid.image as HTMLImageElement; this.u.tH.value = hatar; for (const x of [fsz, fir]) { x.premultiplyAlpha = true; x.anisotropy = 4; x.needsUpdate = true; }
     { const c = document.createElement('canvas'), N = talaj.width; c.width = N; c.height = N * 6; const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(talaj, 0, 0); const r = new THREE.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, N, N * 6).data.buffer), N, N, 6); r.colorSpace = THREE.SRGBColorSpace; r.wrapS = r.wrapT = THREE.RepeatWrapping; r.magFilter = THREE.LinearFilter; r.minFilter = THREE.LinearMipmapLinearFilter; r.generateMipmaps = true; r.anisotropy = 2; r.needsUpdate = true; this.u.tT.value = r; { const kp = r.image.data as Uint8Array, lin = Array.from({ length: 256 }, (_, i) => new THREE.Color().setRGB(i / 255, 0, 0, THREE.SRGBColorSpace).r); this.u.uAtl.value = Array.from({ length: 6 }, (_, e) => { const v = new THREE.Vector3(); let n = 0; for (let i = e * N * N * 4; i < (e + 1) * N * N * 4; i += 28) { v.x += lin[kp[i]!]!; v.y += lin[kp[i + 1]!]!; v.z += lin[kp[i + 2]!]!; n++; } return v.divideScalar(n); }); } c.width = W; c.height = H; g.drawImage(maszk.image as HTMLImageElement, 0, 0, W, H); this.maszk = g.getImageData(0, 0, W, H).data; }
-    this.fkozos = { zaj: ZAJ, hang: HANG, be: this.hu, ido: { uTel: this.u.uTel, uNap: this.u.uNap, uKop: { value: 0 }, uLomb: { value: .3 } }, szin: fsz, irany: fir };
+    this.fkozos = { zaj: ZAJ, hang: HANG, be: this.hu, ido: { uTel: this.u.uTel, uNap: this.u.uNap, uKop: { value: 0 }, uLomb: { value: .3 }, tP: this.u.tP, tI: this.u.tI, uTb: { value: new THREE.Vector4(CX, (L1 - L0) * KX, CY - B0, B1 - B0) }, uL: { value: (CX - L0) * KX } }, szin: fsz, irany: fir };
     // feleannyi osztás irányonként: a kis egyenetlenséget a felületi irányok képe adja; a képpontnyi háromszögek négyszer annyi árnyalást kérnének
     const RW = (HW - 1) >> 1, RH = (HH - 1) >> 1, g = new THREE.PlaneGeometry((L1 - L0) * KX, B1 - B0, RW, RH); g.rotateX(-Math.PI / 2); g.translate(((L0 + L1) / 2 - CX) * KX, 0, CY - (B0 + B1) / 2);
     const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const j = Math.round(Math.floor(i / (RW + 1)) * (HH - 1) / RH) * HW + Math.round(i % (RW + 1) * (HW - 1) / RW); p.setY(i, Math.max((this.mag[j]! - 3000) * HS, 0)); } g.computeVertexNormals();
@@ -99,13 +99,15 @@ export class Tabla {
         // feldúlt föld: korom és hamu
         float du=c1.b*3.;float seb=smoothstep(.62-.13*du,.72,f2(vW.xz*6.+3.));a=mix(a,vec3(.085,.075,.07)*(.6+nz),clamp(seb*step(.5,du)*(.45+.18*du),0.,.88)*(1.-viz));
         // víz: mélyebb közép, világosabb part; a csillogás a fényszámítás után jön rá
-        a=mix(a,mix(vec3(.05,.15,.22),vec3(.10,.27,.33),smoothstep(.78,1.,mk.r))*(.85+.35*n2(vW.xz*7.+uT*.05)),viz);a=mix(a,mix(vec3(.10,.27,.38),vec3(.16,.30,.40),uHideg),foly*.94);
-        if(uJeg>.01&&foly>.02){vec2 j=jt(vW.xz*62.+vec2(uT*.012,uT*.03));float tabla=smoothstep(.05,.13,j.x)*step(.10+.9*(1.-uJeg),j.y+.02);a=mix(a,mix(vec3(.07,.14,.20),vec3(.74,.82,.90)*(.78+.3*j.y+.12*fin),tabla),foly*uJeg);gJeg=tabla*uJeg;}
+        a=mix(a,mix(vec3(.05,.15,.22),vec3(.10,.27,.33),smoothstep(.78,1.,mk.r))*(.85+.35*n2(vW.xz*7.+uT*.05)),viz);{float fo2=smoothstep(.62,.86,mk.g);a=mix(a,mix(mix(vec3(.07,.19,.27),vec3(.10,.22,.30),uHideg),mix(vec3(.13,.36,.50),vec3(.20,.38,.50),uHideg),fo2),foly*.94);}
+        if(uJeg>.01&&foly>.02){vec2 j=jt(vW.xz*62.+vec2(uT*.012,uT*.03));float tabla=smoothstep(.05,.13,j.x)*step(.10+.9*(1.-uJeg),j.y+.02);float tav=smoothstep(.0012,.0032,uPx);vec3 jg=mix(mix(vec3(.07,.14,.20),vec3(.74,.82,.90)*(.78+.3*j.y+.12*fin),tabla),vec3(.46,.72,.90)*(.94+.10*n2(vW.xz*9.)),tav);a=mix(a,jg,min(1.,foly*1.25)*uJeg);gJeg=mix(tabla,1.,tav)*uJeg;}
+        /* télen sötét part fogja közre a jeget, különben beleveszne a hóba */ {float pt=smoothstep(.03,.22,foly)*(1.-smoothstep(.45,.85,foly));a=mix(a,vec3(.03,.07,.12),pt*uTel*.85);}
         gViz=max(viz,foly)*(1.-gJeg*.85);
         a*=mix(.80,1.,bel);if(c1.a<.5)a*=.62;
-        if(jel>.5&&jel<1.5)a=mix(a,vec3(1.,.93,.74),.16+.05*sin(uT*2.5));if(jel>1.5)a*=1.14; // a kijelölt föld megtartja a birtokosa színét, csak a kerete arany
-        a=mix(a,vec3(.04,.028,.02),elt*bel*(1.-viz)*.62);
-        if(jel>.5)a=mix(a,vec3(1.,.86,.45),(1.-smoothstep(cp*2.,cp*3.6,ht.g))*(jel>1.5?1.:.75));
+        if(jel>.5&&jel<1.5)a=mix(a,vec3(.93,.88,.78),.13);if(jel>1.5&&jel<2.5)a=mix(a*1.18,vec3(.93,.88,.78),.10); // a kijelölt föld megtartja a birtokosa színét, csak a kerete más
+        if(jel>2.5){float lj=lum0(a);vec3 cs=jel<3.5?vec3(.20,.50,.20):jel<4.5?vec3(.62,.10,.06):jel<5.5?vec3(.22,.21,.20):vec3(.32,.47,.28);a=mix(a,cs*(.45+lj*1.9),jel<3.5?.52:jel<4.5?.56:jel<5.5?.62:.34);}
+        a=mix(a,vec3(.04,.028,.02),elt*bel*(1.-viz)*(1.-foly)*.62);
+        if(jel>.5&&jel<2.5)a=mix(a,vec3(.018,.010,.006),(1.-smoothstep(cp*(jel>1.5?3.4:1.8),cp*(jel>1.5?4.6:2.8),ht.g))*(jel>1.5?.96:.8));if(jel>2.5&&jel<4.5||jel>5.5)a=mix(a,jel<3.5?vec3(.62,.86,.50):jel<4.5?vec3(.95,.34,.22):vec3(.55,.70,.46),(1.-smoothstep(cp*2.,cp*3.2,ht.g))*(jel>5.5?.5:.9));
         // felhők árnyéka vonul át
         {vec2 q=vW.xz*.55+vec2(uT*.020,uT*.008);float fe=smoothstep(.44,.66,f2(q)*.72+f2(q*2.7+5.)*.28);a*=1.-.34*uFelho*fe;gViz*=1.-.7*fe;}
         // a tábla széle sötétbe fut, kelet felé jobban
@@ -116,10 +118,11 @@ export class Tabla {
           vec3 N=normalize(vec3(-g.x,1.,-g.y)),Hh=normalize(n1+V);float fr=.05+.6*pow(1.-max(dot(N,V),0.),3.),sp=pow(max(dot(N,Hh),0.),260.)*mix(.6,.26,foly)+pow(max(dot(N,Hh),0.),22.)*.2;
           outgoingLight+=gViz*(uNapSz*sp*(1.-uEj*.6)+vec3(.50,.62,.72)*fr*.5*(1.-uEj*.8));}
         outgoingLight=hang(outgoingLight,vW);
-        // országhatár: sötét szegély közt világos vonal; mindig ugyanolyan vastag, télen és éjjel is látszik. A Magyar Királyságé arany és vastagabb.
-        {vec3 ht=texture2D(tH,vMapUv).rgb*${(72*12/2112).toFixed(5)};float cp=uPx/1.5,m=1.-smoothstep(cp*3.,cp*9.,ht.b),sz=(1.-smoothstep(.35,.65,texture2D(tM,vMapUv).r))*gSz,v=mix(1.15,2.1,m),k=mix(2.9,4.6,m);
-         outgoingLight=mix(outgoingLight,vec3(.035,.02,.012),(1.-smoothstep(cp*(k-.7),cp*(k+.9),ht.r))*sz*.86);outgoingLight=mix(outgoingLight,mix(vec3(.80,.74,.60),vec3(1.,.70,.20),m)*(1.-uEj*.35),(1.-smoothstep(cp*(v-.6),cp*(v+.6),ht.r))*sz);}
+        // országhatár: tintavonal, mellette a táj egy árnyalattal világosabb, mint a megkapart pergamen; a Magyar Királyságé erősebb
+        {vec3 ht=texture2D(tH,vMapUv).rgb*${(72*12/2112).toFixed(5)};float cp=uPx/1.5,m=1.-smoothstep(cp*3.,cp*9.,ht.b),sz=(1.-smoothstep(.35,.65,texture2D(tM,vMapUv).r))*gSz,v=mix(.9,1.7,m),k=mix(5.,11.,m);
+         outgoingLight=mix(outgoingLight,outgoingLight*1.35+vec3(.055,.052,.046)*(1.-uEj*.6),(1.-smoothstep(cp*v,cp*k,ht.r))*sz*mix(.45,.8,m));outgoingLight=mix(outgoingLight,vec3(.030,.016,.010),(1.-smoothstep(cp*(v-.5),cp*(v+.5),ht.r))*sz*.95);}
         #include <opaque_fragment>`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal=normalize(mix(normal,nonPerturbedNormal,gViz*.92));gDet=mix(gDet,.5,gViz);
         {vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition);float D=dot(X,cross(Y,normal));vec3 G=sign(D)*(dFdx(gDet)*cross(Y,normal)+dFdy(gDet)*cross(normal,X))*uPx*2.2;normal=normalize(abs(D)*normal-G);}`);
     };
     const f = new THREE.Mesh(g, mat); f.castShadow = f.receiveShadow = true; this.S.add(f, this.or); this.novenyek(); const n = this.nap = new THREE.DirectionalLight('#fff0d4', 2.7); n.castShadow = true; n.shadow.mapSize.setScalar(!KONNYU && this.gl.capabilities.maxTextureSize >= 8192 ? 4096 : 2048); n.shadow.bias = -.0004; n.shadow.normalBias = .006; const kn = n.shadow.camera; kn.left = -9; kn.right = 9.6; kn.top = 6.4; kn.bottom = -6.4; kn.near = 1; kn.far = 34; this.S.add(n, n.target, this.eg);
@@ -152,7 +155,7 @@ export class Tabla {
     const x = wx(l), z = wz(b), y = this.hAt(l, b), sz = (c: string, a: number): Q4 => { const k = new THREE.Color(c); return new Q4(k.r, k.g, k.b, a); }, nov = (a: number, e: number): SizeOverLife => new SizeOverLife(new PiecewiseBezier([[new Bezier(a, a + (e - a) * .5, e * .92, e), 0]])), hal = (be: number): ColorOverLife => new ColorOverLife(new Gradient([[new Q3(1, 1, 1), 0]], [[0, 0], [1, be], [.55, .55], [0, 1]])), ad = (p: ParticleSystem, h: number): ParticleSystem => { p.emitter.position.set(x, y + h, z); p.emitter.rotation.x = -Math.PI / 2 + .42; p.emitter.rotation.y = .3; this.S.add(p.emitter); this.resz.addSystem(p); tagas(this.resz); return p; };
     const kozos = { looping: true, prewarm: true, worldSpace: true, renderMode: RenderMode.BillBoard } as const, kor = (r: number): CircleEmitter => new CircleEmitter({ radius: r, thickness: 1, arc: Math.PI * 2 }), falu = mi === 'falu';
     return [
-      ad(new ParticleSystem({ ...kozos, duration: 6, shape: new CircleEmitter({ radius: .012, thickness: 1, arc: Math.PI * 2 }), startLife: new IntervalValue(falu ? 6 : 3, falu ? 10 : 5), startSpeed: new IntervalValue(.045, .085), startSize: new IntervalValue(falu ? .085 * m : .04, falu ? .15 * m : .07), startRotation: new IntervalValue(0, 6.28), startColor: new ColorRange(sz('#171413', falu ? .95 : .55), sz('#3d3733', falu ? .7 : .35)), emissionOverTime: new ConstantValue(falu ? 4.6 : 1.8), material: this.sprite.fust, renderOrder: 4, behaviors: [nov(.6, 4.4), hal(.14), new RotationOverLife(new IntervalValue(-.25, .25))] }), .02),
+      ad(new ParticleSystem({ ...kozos, duration: 6, shape: new CircleEmitter({ radius: .012, thickness: 1, arc: Math.PI * 2 }), startLife: new IntervalValue(falu ? 6 : 3, falu ? 10 : 5), startSpeed: new IntervalValue(.045, .085), startSize: new IntervalValue(falu ? .085 * m : .04, falu ? .15 * m : .07), startRotation: new IntervalValue(0, 6.28), startColor: new ColorRange(sz('#4d4640', falu ? .5 : .36), sz('#8b8278', falu ? .36 : .24)), emissionOverTime: new ConstantValue(falu ? 4.6 : 1.8), material: this.sprite.fust, renderOrder: 4, behaviors: [nov(.6, 4.4), hal(.14), new RotationOverLife(new IntervalValue(-.25, .25))] }), .02),
       ad(new ParticleSystem({ ...kozos, duration: 2, shape: kor(falu ? .02 : .006), startLife: new IntervalValue(.35, .8), startSpeed: new IntervalValue(.03, .07), startSize: new IntervalValue(falu ? .035 : .026, falu ? .06 : .04), startRotation: new IntervalValue(-.3, .3), startColor: new ColorRange(sz('#ffd9a0', 1), sz('#ff9c4a', .9)), emissionOverTime: new ConstantValue(falu ? 9 : 7), material: this.sprite.lang, renderOrder: 5, behaviors: [nov(1, .35), hal(.15)] }), .012),
       ad(new ParticleSystem({ ...kozos, duration: 1, shape: kor(.001), startLife: new IntervalValue(.12, .3), startSpeed: new ConstantValue(0), startSize: new IntervalValue(falu ? .22 : .17, falu ? .32 : .25), startColor: new ColorRange(sz('#ff9a48', .2), sz('#ff7a2c', .1)), emissionOverTime: new ConstantValue(9), material: this.sprite.fenyk, renderOrder: 3, behaviors: [] }), .02),
     ];
@@ -186,29 +189,29 @@ export class Tabla {
     this.lombm.forEach((_, i) => { const x = ve(); c.set(F.lomb[x < .45 ? 0 : x < .8 ? 1 : 2]!).offsetHSL((ve() - .5) * .025, 0, (ve() - .5) * .07); this.lomb.setColorAt(i, c); }); kesz(this.lomb);
     for (let i = 0; i < this.nad.count; i++) { c.set(a.hideg > .3 ? '#d8c08a' : '#ffffff'); this.nad.setColorAt(i, c); } kesz(this.nad);
     const el = (p: number, n: number): boolean => (n < 0 ? (a.mezok[p]?.dult ?? 0) < 2 : n * 10 < (a.nep[p] ?? 100) - 2);
-    this.falu.forEach(([p, n], i) => { const e = el(p, n); c.set(e ? '#ffffff' : '#231d1a'); this.hazak.setColorAt(i, c); }); kesz(this.hazak);
+    this.falu.forEach(([p, n], i) => { const e = el(p, n); c.set(e ? '#ffffff' : '#6e5a4e'); this.hazak.setColorAt(i, c); }); kesz(this.hazak);
     const fe = this.varosf.geometry.getAttribute('el') as THREE.BufferAttribute; this.vf.forEach(([p, n], i) => fe.setX(i, el(p, n) ? 1 : 0)); fe.needsUpdate = true;
   }
   private kor = (most: number): void => {
     this.raf = requestAnimationFrame(this.kor); if (this.rejtve) { this.elozo = most; this.X = this.cX; this.Z = this.cZ; this.T = this.cT; this.cEl = this.el; return; } const dt = Math.min(.1, (most - this.elozo) / 1000); const mozog = Math.abs(this.X - this.cX) + Math.abs(this.Z - this.cZ) + Math.abs(this.T - this.cT) > .002;
     if (mozog) this.piszkos = 3; if (this.allo && this.piszkos <= 0) { this.elozo = most; return; } this.fenyel(this.allo ? 1 : 1 - Math.exp(-dt * 1.5)); if (!mozog && this.piszkos <= 0 && most - this.elozo < 32) return; if (most > this.elozo) this.fps += (1000 / (most - this.elozo) - this.fps) * .05; this.elozo = most; this.piszkos--;
     this.cX = simul(this.cX, this.X, dt, 5); this.cZ = simul(this.cZ, this.Z, dt, 5); this.cT = simul(this.cT, this.T, dt, 5); if (!this.allo) { this.u.uT.value += dt; this.pu.t.value += dt; }
-    this.cEl = simul(this.cEl, this.el, dt, 6); if (Math.abs(this.cEl - this.el) > .5) this.piszkos = 3; else this.cEl = this.el;
-    this.beall(); if (!this.allo) this.resz.update(dt); if (this.arnyKell > 0 && (this.tick++ % 3 === 0 || this.arnyKell > 1)) { this.arnyKell = 0; this.gl.shadowMap.needsUpdate = true; } this.gl.render(this.S, this.cam); this.rajzolt(); this.mozdult();
+    this.cEl = simul(this.cEl, this.el, dt, 6); if (Math.abs(this.cEl - this.el) > .5) this.piszkos = 3; else this.cEl = this.el; { const ey = this.lent ? (this.lent - this.lent * .37) / 2 : 0; this.cEy = simul(this.cEy, ey, dt, 6); if (Math.abs(this.cEy - ey) > .5) this.piszkos = 3; else this.cEy = ey; }
+    this.beall(); if (!this.allo) this.resz.update(dt); if (this.arnyKell > 0 && (this.tick++ % 3 === 0 || this.arnyKell > 1)) { this.arnyKell = 0; this.gl.shadowMap.needsUpdate = true; } this.gl.render(this.S, this.cam); this.rajzolt(); for (const f of this.figyelok) f();
   };
-  private beall(): void { this.cam.setViewOffset(this.w, this.h, this.cEl, 0, this.w, this.h); const d = .98 + (this.cT - 4) * .008; this.cam.position.set(this.cX, this.cT * Math.sin(d), this.cZ + this.cT * Math.cos(d)); this.cam.lookAt(this.cX, 0, this.cZ); this.cam.updateMatrixWorld(); this.u.uPx.value = this.cT * .5 / this.h * 1.5; this.pu.m.value = this.h * this.gl.getPixelRatio() * 2; ((this.ho.material as THREE.ShaderMaterial).uniforms.uKoz!.value as THREE.Vector4).set(this.cX, 0, this.cZ, this.cT); }
+  private beall(): void { this.cam.setViewOffset(this.w, this.h, this.cEl, this.cEy, this.w, this.h); const d = .98 + (this.cT - 4) * .008; this.cam.position.set(this.cX, this.cT * Math.sin(d), this.cZ + this.cT * Math.cos(d)); this.cam.lookAt(this.cX, 0, this.cZ); this.cam.updateMatrixWorld(); this.u.uPx.value = this.cT * .5 / this.h * 1.5; this.pu.m.value = this.h * this.gl.getPixelRatio() * 2; ((this.ho.material as THREE.ShaderMaterial).uniforms.uKoz!.value as THREE.Vector4).set(this.cX, 0, this.cZ, this.cT); }
   /** A kijelző képpontjainak legalább 75%-a: a minőség csak eddig eshet. */
   meret(w: number, h: number, finom: boolean): void { if (!w || !h) return; this.w = w; this.h = h; this.gl.setPixelRatio((KONNYU ? Math.min(2, devicePixelRatio) : devicePixelRatio) * (finom ? 1 : .75)); this.gl.setSize(w, h, false); this.cam.aspect = w / h; this.piszkos = 6; }
   /** Mennyit takarnak a panelek? A kép közepe a szabad rész közepére kerül. */
-  takar(bal: number, jobb: number): void { this.bal = bal; this.jobb = jobb; this.el = (jobb - bal) / 2; this.piszkos = 6; }
+  takar(bal: number, jobb: number, lent = 0): void { this.lent = lent; this.bal = bal; this.jobb = jobb; this.el = (jobb - bal) / 2; this.piszkos = 6; }
   /** Honnan látszik az egész ország a szabad részen? */
-  egesz(): number { return THREE.MathUtils.clamp(17.6 * this.h / Math.max(200, this.w - this.bal - this.jobb), 12.4, 20); }
+  egesz(): number { return THREE.MathUtils.clamp(Math.max(17.6 * this.h / Math.max(200, this.w - this.bal - this.jobb), this.lent ? 9.9 * this.h / Math.max(120, this.h - this.lent * 1.37) : 0), 12.4, 20); }
   /** Ha a pont panel alatt van vagy kilóg, beúsztatja. */
   latszon(l: number, b: number, jobb: number): void { const [x, y] = this.vetit(l, b); if (x > this.bal + 50 && x < this.w - jobb - 60 && y > 130 && y < this.h - 130) return; const m = this.cT * .5 / this.h; this.X += Math.max(0, x - (this.w - jobb - 160)) * m - Math.max(0, this.bal + 140 - x) * m; this.Z += (Math.max(0, y - (this.h - 220)) - Math.max(0, 200 - y)) * m * 1.2; this.fog(); }
   get keparany(): number { return this.gl.getPixelRatio() / devicePixelRatio; }
   get tavolsag(): number { return this.cT; }
   /** A próbáknak: az utoljára mutatott állapot és a képfrissítés. */
-  utolso: TablaAdat | null = null; fps = 0;
+  utolso: TablaAdat | null = null; fps = 0; /** Tartományszámok képe, a kis térkép ebből színez. */ azon: HTMLImageElement | null = null;
   allit(a: TablaAdat): void {
     this.utolso = a;
     const d = this.pal.image.data as Uint8Array, c = new THREE.Color(); d.fill(0); a.mezok.forEach((m, i) => { c.set(m.szin); const k = (i + 1) * 4; d[k] = c.r * 255; d[k + 1] = c.g * 255; d[k + 2] = c.b * 255; d[k + 3] = m.bel ? 112 : m.hatalom ? 96 : 40; const j = (64 + i + 1) * 4; d[j] = m.jel; d[j + 1] = m.bel ? 255 : m.orszag * 4; d[j + 2] = m.dult * 85; d[j + 3] = m.sotet ? 0 : 255; }); d[64 * 4 + 3] = 255; this.pal.needsUpdate = true;

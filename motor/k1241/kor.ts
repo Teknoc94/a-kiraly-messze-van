@@ -3,23 +3,26 @@
 import { removeArmy } from '../engine/helpers';
 import type { GameState } from '../engine/types';
 import { BEL, EPITES, HABORU_VEGE, KIRALY, KOROK, KOTONY, SZAM, SZOMSZED, T, TARTOMANYOK, TATAR, TISZA_KERULO, URAK, hatar, korAdat } from './adat';
-import { urRng } from './harc';
+import { hadaOszlik, urRng } from './harc';
 import { hordaKor } from './horda';
 import { ujJelenetek } from './jelenetek';
-import { kulKor } from './kulhon';
-import { TISZA_NYUGAT, db, elfogEsely, eloSereg, evszak, fazis, hir, itt, jeg, jobbPart, k, kedv, kovarak, kiralyiHad, oszlop, oszlopErek, tatarok, tett, tiszaVonal, ut, vanTerv } from './szabaly';
+import { kulKor, rendKor } from './kulhon';
+import { TISZA_NYUGAT, db, elfogEsely, eloSereg, evszak, fazis, hir, itt, jarhat, jeg, jobbPart, k, kedv, kovarak, kiralyiHad, oszlop, oszlopErek, tatarok, tett, tiszaVonal, ut, vanTerv } from './szabaly';
 import { hullam } from './hullam';
+import { seregUt } from './lepes';
 import { levelJon, levelKiderul } from './level';
 import { tervKorre } from './terv';
-import type { Haboru, Kieg, Kimenet, OszlopId } from './tipus';
+import type { Donto, Haboru, Kieg, Kimenet, OszlopId } from './tipus';
 
 function hadakJonnek(s: GameState): void {
   const q = k(s), tempo = korAdat(s.turn).tempo;
+  for (const u of [...URAK, KOTONY]) if (!q.urak[u]!.el) hadaOszlik(s, u); // régi mentések
   for (const key of Object.keys(q.urak)) {
     const ur = +key, u = q.urak[ur]!, a = eloSereg(s, u.sereg); if (!a) { u.sereg = null; u.cel = null; continue; }
     if (u.cel === null) {
       if (a.province !== q.kiraly.hol) continue; u.var++;
       // aki nem szeret és tétlenül áll a táborban, hazamegy
+      if (u.var === 1 && kedv(s, ur) < -10) hir(s, { f: 'hazakeszul', ki: ur, n: a.units.length, fontos: true });
       if (u.var >= 2 && kedv(s, ur) < -10) { u.sereg = null; u.var = 0; const h = BEL.find((p) => s.provinces[p]!.owner === ur && !tatarok(s, p).length); if (h !== undefined) a.province = h; hir(s, { f: 'hazament', ki: ur, n: a.units.length }); }
       continue;
     }
@@ -28,6 +31,16 @@ function hadakJonnek(s: GameState): void {
     if (a.province === u.cel) { u.cel = null; u.var = 0; hir(s, { f: 'megjott', ki: ur, p: a.province, honnan, n: a.units.length }); }
     else if (a.province === honnan) hir(s, { f: 'elzarva', ki: ur, p: honnan }); else hir(s, { f: 'uton', ki: ur, p: a.province, honnan, n: a.units.length });
   }
+}
+/** Amit a táborban földben ígértél: ha négy kör alatt nem kapta meg, számon kéri. */
+function igeretek(s: GameState): void {
+  const q = k(s); q.igeretek = (q.igeretek ?? []).filter((x) => { if (!q.urak[x.ur]?.el || BEL.filter((p) => s.provinces[p]!.owner === x.ur).length > x.fold) return false; if (s.turn < x.kor) return true; tett(s, x.ur, `igeret-${x.kor}`, -22, 'szoszeges'); hir(s, { f: 'igeretTort', ki: x.ur, fontos: true }); return false; });
+}
+/** A több körös út következő szakasza. Megáll, ha tatár állna elé vagy mellé. */
+function utKovet(s: GameState): void {
+  const q = k(s), a = eloSereg(s, q.kiraly.sereg), cel = q.utcel ?? null; if (cel === null) return; if (!a || fazis(s) === 'epit' || !q.kiraly.szabad || q.csata || q.kiraly.hol === cel) { q.utcel = null; return; }
+  const l = seregUt(s, cel), kov = l?.[0]; if (kov === undefined || SZOMSZED[kov]!.some((p) => TARTOMANYOK[p]!.bel && jarhat(p, kov) && tatarok(s, p).length)) { q.utcel = null; hir(s, { f: 'utMegall', p: q.kiraly.hol, fontos: true }); return; }
+  const honnan = q.kiraly.hol; for (const x of kiralyiHad(s)) { x.province = kov; x.moved = true; } q.kiraly.hol = kov; q.vonult = s.turn; if (kov === cel) q.utcel = null; hir(s, { f: kov === cel ? 'utMegjott' : 'utMegy', p: kov, honnan, n: l!.length - 1 });
 }
 /** Mennyivel változik a kincstár a kör végén? Ugyanez a szám látszik a felületen. */
 export function varhatoPenz(s: GameState): number {
@@ -87,8 +100,12 @@ export const NEP_HATAR = 55;
 export function merleg(s: GameState): Haboru {
   const q = k(s), ny = BEL.filter(jobbPart), ke = BEL.filter((p) => !jobbPart(p)), nep = nepMutato(s), nyugat = nepMutato(s, ny), kelet = nepMutato(s, ke), koz = nepMutato(s, TISZA_NYUGAT), varak = BEL.filter((p) => q.t[p]!.szint > 0 && !q.t[p]!.elesett).length;
   const veszt = Object.fromEntries(q.horda.oszlopok.map((o) => [o.id, o.elment ? 0 : 1 - oszlopErek(s, o) / o.kezdo])) as Record<OszlopId, number>, itt_ = q.horda.oszlopok.filter((o) => !o.elment), ossz = Math.max(1, itt_.reduce((n, o) => n + o.kezdo, 0)), maradt = itt_.reduce((n, o) => n + oszlopErek(s, o), 0);
-  const benn = itt_.filter((o) => TARTOMANYOK[o.hol]!.bel).length, kimenet: Kimenet = !q.kiraly.szabad ? 'elfogva' : q.adofizeto ? 'hodolt' : itt_.length && maradt / ossz <= .24 ? 'megallitva' : nep < NEP_HATAR ? 'szetesett' : q.karpatOr && (benn <= 1 || (benn <= 2 && nep >= 66)) ? 'karpatTart' : q.tiszaOr && koz >= 65 && (!q.tiszaAt || !TISZA_NYUGAT.some((p) => tatarok(s, p).length)) ? 'tiszaTart' : !q.atkelt && nyugat >= 90 ? 'dunaTart' : 'romokon';
-  return { kimenet, kor: s.turn, nep, kelet, nyugat, varak, oszlopVeszt: veszt };
+  const benn = itt_.filter((o) => oszlopErek(s, o) > 0 && TARTOMANYOK[o.hol]!.bel).length, volt = BEL.filter((p) => q.t[p]!.szint > 0).length, tort = q.horda.oszlopok.filter((o) => o.elment || oszlopErek(s, o) === 0).length, kimenet: Kimenet = !q.kiraly.szabad ? 'elfogva' : q.adofizeto ? 'hodolt' : itt_.length && maradt / ossz <= .24 ? 'megallitva' : nep < NEP_HATAR ? 'szetesett' : q.karpatOr && (benn <= 1 || (benn <= 2 && nep >= 66)) ? 'karpatTart' : q.tiszaOr && koz >= 65 && (!q.tiszaAt || !TISZA_NYUGAT.some((p) => tatarok(s, p).length)) ? 'tiszaTart' : !q.atkelt && nyugat >= 90 ? 'dunaTart' : nep >= 66 && (varak >= volt * .75 || tort >= 2) ? 'megmaradt' : 'romokon';
+  // mi döntött? A jó végnél az, ami megfogta őket, a rossznál az, ami elveszett
+  const megsemm = q.horda.oszlopok.filter((o) => !o.elment && oszlopErek(s, o) === 0).length, fordult = q.horda.oszlopok.filter((o) => o.elment).length, d: Donto[] = [], sereg = db(kiralyiHad(s)), be = (ha: boolean, mi: Donto['mi'], n: number): void => { if (ha) d.push({ mi, n }); };
+  be(kimenet === 'elfogva', 'fogoly', 0); be(kimenet === 'hodolt', 'hodolat', 0); be(megsemm > 0, 'oszlop', megsemm); be(fordult > 0, 'fordult', fordult); be(kimenet === 'karpatTart', 'karpat', 0); be(kimenet === 'tiszaTart', 'tisza', 0); be(kimenet === 'dunaTart', 'duna', 0);
+  if (['romokon', 'szetesett', 'elfogva'].includes(kimenet)) { be(nep < 66, 'nep', Math.round(100 - nep)); be(q.atkelt, 'atkelt', 0); be(varak < volt * .75, 'varveszt', volt - varak); be(sereg < 3, 'sereg0', sereg); } be(varak >= volt * .75, 'var', varak);
+  return { kimenet, kor: s.turn, nep, kelet, nyugat, varak, oszlopVeszt: veszt, donto: d.slice(0, 3) };
 }
 /** Vége a háborúnak: a tatár kivonul, a hadak hazamennek, jön az újjáépítés. */
 export function haboruVege(s: GameState): void {
@@ -102,18 +119,18 @@ export function vegeHa(s: GameState): void {
   const q = k(s); if (q.vege) return; if (q.kiraly.szabad && !q.haboru && fazis(s) === 'haboru' && q.horda.oszlopok.length && merleg(s).kimenet === 'megallitva' && !q.jelenetek.length) haboruVege(s);
   if (q.kiraly.szabad && q.haboru?.kimenet !== 'szetesett' && (s.turn <= KOROK.length || q.jelenetek.length)) return;
   const h = q.haboru ?? merleg(s), nyomas = Object.entries(q.nyomas).filter(([, n]) => n > 0).map(([mi, n]) => ({ mi, n })).sort((a, b) => b.n - a.n), kovar = kovarak(s), nep = nepMutato(s);
-  q.vege = { kimenet: q.kiraly.szabad ? h.kimenet : 'elfogva', nep: h.nep, kelet: h.kelet, nyugat: h.nyugat, varak: h.varak, oszlopVeszt: h.oszlopVeszt, nyomas, epult: { kovar, elotte: q.kovarElotte, nep, fok: kovar >= q.kovarElotte + 8 && nep >= 75 ? 2 : kovar >= q.kovarElotte + 4 ? 1 : 0 } }; if (s.turn > KOROK.length) { const w = q.vege.hullam = hullam(s), veg = (['h85Vege0', 'h85Vege1', 'h85Vege2'] as const)[w.fok]; hir(s, { f: 'h85Be', p: w.ut[0]!.p, fontos: true }); for (const x of w.ut.slice(0, 9)) hir(s, x.tart ? { f: 'h85Tart', p: x.p } : { f: 'h85Dul', p: x.p }); hir(s, { f: veg, fontos: true }); } s.phase = 'ended';
+  q.vege = { kimenet: q.kiraly.szabad ? h.kimenet : 'elfogva', nep: h.nep, kelet: h.kelet, nyugat: h.nyugat, varak: h.varak, oszlopVeszt: h.oszlopVeszt, ...(h.donto ? { donto: h.donto } : {}), nyomas, epult: { kovar, elotte: q.kovarElotte, nep, fok: kovar >= q.kovarElotte + 8 && nep >= 75 ? 2 : kovar >= q.kovarElotte + 4 ? 1 : 0 } }; if (s.turn > KOROK.length) { const w = q.vege.hullam = hullam(s), veg = (['h85Vege0', 'h85Vege1', 'h85Vege2'] as const)[w.fok]; hir(s, { f: 'h85Be', p: w.ut[0]!.p, fontos: true }); for (const x of w.ut.slice(0, 9)) hir(s, x.tart ? { f: 'h85Tart', p: x.p } : { f: 'h85Dul', p: x.p }); hir(s, { f: veg, fontos: true }); } s.phase = 'ended';
 }
 export function korVege(s: GameState): void {
-  const q = k(s); q.vallalt = { hol: q.kiraly.hol, e: elfogEsely(s), zsold: s.players[KIRALY]!.gold < db(kiralyiHad(s)) - 4 }; q.hirek = []; q.szolt = []; const hab = fazis(s) !== 'epit';
+  const q = k(s); q.vallalt = { hol: q.kiraly.hol, e: Math.max(elfogEsely(s), q.vallalt?.e ?? 0), zsold: s.players[KIRALY]!.gold < db(kiralyiHad(s)) - 4 }; q.hirek = []; q.szolt = []; const hab = fazis(s) !== 'epit';
   hadakJonnek(s); if (hab && s.turn > 0) hordaKor(s);
   if (q.kiraly.szabad) {
     elelemPenz(s); epites(s); rejtekek(s);
     if (q.kunok === 'vendeg' && kedv(s, KOTONY) <= -30 && s.turn >= 3 && hab) { q.kunok = 'elment'; for (const a of itt(s, T.Csanád!)) if (a.owner === KOTONY) removeArmy(s, a.id); hir(s, { f: 'kunElment', ki: KOTONY, fontos: true }); }
     for (const a of Object.values(s.armies)) a.moved = false;
     if (hab && s.turn >= HABORU_VEGE) haboruVege(s); else s.turn++;
-    q.lepes = q.nador === null ? SZAM.lepes - 1 : SZAM.lepes;
-    if (s.turn <= KOROK.length && q.haboru?.kimenet !== 'szetesett') { if (fazis(s) === 'haboru') { levelKiderul(s); jelek(s); levelJon(s); } kulKor(s); tervKorre(s); if (s.turn === -4) hir(s, { f: 'vlagyimir' }); if (s.turn === -1) hir(s, { f: 'csernyihiv' }); ujJelenetek(s); }
+    q.lepes = q.nador === null ? SZAM.lepes - 1 : SZAM.lepes; igeretek(s); utKovet(s);
+    if (s.turn <= KOROK.length && q.haboru?.kimenet !== 'szetesett') { if (fazis(s) === 'haboru') { levelKiderul(s); jelek(s); levelJon(s); } kulKor(s); rendKor(s); tervKorre(s); if (s.turn === -4) hir(s, { f: 'vlagyimir' }); if (s.turn === -1) hir(s, { f: 'csernyihiv' }); ujJelenetek(s); }
   }
   vegeHa(s);
 }

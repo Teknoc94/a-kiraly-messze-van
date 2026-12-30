@@ -63,6 +63,13 @@ for t in kul:
         ki[m] = t['id'] + 1; foglalt |= m
 sz = [t for t in kul if 'orszag' not in t]; m = (fold > 0) & ~foglalt; I, D = terjeszt(m, sz)
 for t in sz: q = (I == t['id']) & (D < t['sugar'] * F); ki[q] = t['id'] + 1
+# A Cliopatria itt is a hadjárat útját rajzolja területnek, ezért lyukas a lengyel föld. Mazóvia (Łęczycával, Kujáviával) kézi, elnagyolt vonal: JÁTÉKRAJZ; a maradék lyuk a legközelebbi hercegségé.
+N0 = {t['nev']: t['id'] + 1 for t in T}; pl = [N0[n] for n in ('Szilézia', 'Kis-Lengyelország', 'Mazóvia')]; mz = np.zeros((H, W), np.uint8)
+cv2.fillPoly(mz, [np.array([px(*c) for c in ((18.3, 53), (18.1, 52.3), (18.55, 51.8), (19.2, 51.5), (19.8, 51.42), (20.35, 51.55), (20.8, 51.8), (21.4, 51.72), (21.9, 51.9), (22.6, 52.0), (23.0, 52.35), (23.1, 53))], np.int32)], 1)
+ki[(ki == pl[2]) & (mz == 0)] = pl[1]; ki[(mz > 0) & (fold > 0) & ((ki == 0) | np.isin(ki, pl))] = pl[2]
+lyuk = np.zeros((H, W), bool); (x0, y0), (x1, y1) = px(15.6, 52.6), px(23.4, 49.3); lyuk[y0:y1, x0:x1] = True; lyuk &= (ki == 0) & (fold > 0)
+_, lb = cv2.distanceTransformWithLabels((~np.isin(ki, pl)).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); hv = np.zeros(lb.max() + 1, np.uint8); jp = np.isin(ki, pl); hv[lb[jp]] = ki[jp]; ki[lyuk] = hv[lb[lyuk]]
+ny = np.arange(W)[None, :] < (18 - L0) * F; ki[(ki == pl[1]) & ny] = pl[0]  # Nagy-Lengyelország Henriké volt
 s = ki.ravel(); v = np.flatnonzero(np.diff(s)) + 1; k0 = np.concatenate([[0], v]); hossz = np.diff(np.concatenate([k0, [s.size]]))
 json.dump(dict(w=W, h=H, l0=L0, l1=L1, b0=B0, b1=B1, futam=np.stack([s[k0], hossz], 1).ravel().tolist()), open('adatok/racs_1241.json', 'w'), separators=(',', ':'))
 print({t['nev']: int((ki == t['id'] + 1).sum()) for t in T})

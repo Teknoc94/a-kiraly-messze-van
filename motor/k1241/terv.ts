@@ -34,7 +34,7 @@ const HAT: Record<TervId, (s: GameState) => void> = {
   orhelyek: () => {}, pestfala: (s) => { const t = k(s).t[T.Pest!]!; if (szintje(t) < 1 && !tatarok(s, T.Pest!).length) { t.szint = 1; t.elesett = false; t.orseg = Math.max(1, t.orseg); } }, menekites: () => {},
   varengedely: (s) => { let n = 0; for (const p of BEL) { const o = s.provinces[p]!.owner, t = k(s).t[p]!; if (n < 2 && URAK.includes(o) && k(s).urak[o]!.el && !t.epul && szintje(t) < 3 && !tatarok(s, p).length) { t.epul = { mi: 'kovar', kell: epitMunka('kovar'), kesz: 0 }; tett(s, o, 'tervvar', 6, 'varengedely'); n++; } } },
   hirszerzes: (s) => hisz(s, 10), roma: (s) => kul(s, ['papa'], 14, 15), udvar: (s) => kul(s, ['csaszar'], 14, 15),
-  frigyeskotes: (s) => kul(s, ['ausztria'], 14, 10), csehek: (s) => kul(s, ['cseh', 'lengyel'], 12, 10), halicsut: (s) => kul(s, ['halics'], 16), kozosugy: (s) => kul(s, ['ausztria', 'cseh', 'lengyel', 'velence', 'szerbia', 'bulgaria', 'bosznia'], 6, 15),
+  frigyeskotes: (s) => kul(s, ['ausztria'], 14, 10), csehek: (s) => kul(s, ['cseh', 'szilezia', 'krakko'], 12, 10), halicsut: (s) => kul(s, ['halics'], 16), kozosugy: (s) => kul(s, ['ausztria', 'cseh', 'szilezia', 'krakko', 'mazovia', 'velence', 'szerbia', 'bulgaria', 'bosznia'], 6, 15),
 };
 /** A kiképzett felderítők minden körben jelentenek a hágókról. */
 function lat(s: GameState): void { for (const p of HAGO_KAPUK) k(s).latja[p] = Math.max(k(s).latja[p] ?? -99, s.turn + 1); }

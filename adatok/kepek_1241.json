@@ -6,16 +6,20 @@
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_126.oldal_-_IV._B%C3%A9la_uralkod%C3%B3i_d%C3%ADszben.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "IV. Béla, Képes Krónika, 14. század",
+  "rovid_en": "Béla IV, Illuminated Chronicle, 14th century"
  },
  "arc_maria": {
-  "kep": "02_bela_koronazas",
-  "mit": "IV. Béla koronázása (Képes Krónika)",
+  "kep": "05_istvan_koronazas",
+  "mit": "V. István koronázása (Képes Krónika)",
   "keszult": "1360 körül",
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_125.oldal_-_IV._B%C3%A9la_koron%C3%A1z%C3%A1sa.jpg",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_127.oldal_-_V._Istv%C3%A1n_koron%C3%A1z%C3%A1sa.jpg",
+  "rola": true,
+  "rovid": "V. István koronázása, Képes Krónika, 14. század",
+  "rovid_en": "The coronation of Stephen V, Illuminated Chronicle, 14th century"
  },
  "arc_batu": {
   "kep": "76_batu_bnf",
@@ -25,7 +29,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Batu_Khan_on_the_Throne_by_Rashid_al-Din.jpg",
   "rola": true,
-  "mit_en": "Batu enthroned, Rashid al-Din, BnF Suppl. persan 1113, f. 91r"
+  "mit_en": "Batu enthroned, Rashid al-Din, BnF Suppl. persan 1113, f. 91r",
+  "rovid": "Batu a trónján, perzsa krónika, 15. század",
+  "rovid_en": "Batu enthroned, Persian chronicle, 15th century"
  },
  "arc_szubeetej": {
   "kep": "17_szubeetej",
@@ -52,7 +58,9 @@
   "szerzo": "Sayf al-Vâhidî. Hérât. Afghanistan",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Bataille_de_v%C3%A2liy%C3%A2n_%281221%29.jpeg",
-  "rola": false
+  "rola": false,
+  "rovid": "Mongol lovasok, perzsa krónika, 15. század",
+  "rovid_en": "Mongol horsemen, Persian chronicle, 15th century"
  },
  "arc_orda": {
   "kep": "27_paris_tatarok",
@@ -61,16 +69,21 @@
   "szerzo": "Matthew Paris",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Chronica_Majora%2C_Invasion_of_Tartars%2C_1241%2C_original.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "Tatár lovas, Matthew Paris rajza, 13. század",
+  "rovid_en": "A Tatar horseman, drawn by Matthew Paris, 13th century"
  },
  "arc_kotony": {
-  "kep": "40_kun_szobor",
-  "mit": "Kun kőszobor",
-  "keszult": "11. század körül",
-  "szerzo": "Kipchak people",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Baba_030.jpg",
-  "rola": false
+  "kep": "85_kun_harcos",
+  "mit": "Kun kőszobor, Kamjani Mohili, Kelet-Ukrajna; kivágat",
+  "keszult": "a Commons nem ad évet; a kun kőszobrok általában 11–13. századiak",
+  "szerzo": "Alex Olkhovsky",
+  "licenc": "CC BY-SA 4.0",
+  "lap": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%BB%D0%BE%D0%B2%D0%B5%D1%86%D0%BA%D0%B8%D0%B9_%D0%B2%D0%BE%D0%B8%D0%BD.jpg",
+  "rola": false,
+  "mit_en": "Cuman stone statue, Kamyani Mohyly, eastern Ukraine; detail",
+  "rovid": "Kun kőszobor, 11–13. század",
+  "rovid_en": "Cuman stone statue, 11th–13th century"
  },
  "arc_frigyes": {
   "kep": "32_frigyes_osztrak",
@@ -79,7 +92,9 @@
   "szerzo": "Hans Part",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Herzog_Friedrich_II._Babenberg.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "Harcias Frigyes, 15. század",
+  "rovid_en": "Frederick the Quarrelsome, 15th century"
  },
  "arc_kalman": {
   "kep": "42_morgan_kohajito",
@@ -88,7 +103,9 @@
   "szerzo": "Unknown",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Old_Testament_miniatures_with_Latin%2C_Persian%2C_and_Judeo-Persian_inscriptions_-_Google_Art_Project_%28cropped_trebuchet%29.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "Morgan-biblia, 13. század",
+  "rovid_en": "Morgan Bible, 13th century"
  },
  "arc_denes": {
   "kep": "04_bela_ottokar",
@@ -97,7 +114,9 @@
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_126.oldal_-_IV._B%C3%A9la_harca_II._Ottok%C3%A1r_cseh_kir%C3%A1llyal.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "Csatakép, Képes Krónika, 14. század",
+  "rovid_en": "A battle, Illuminated Chronicle, 14th century"
  },
  "arc_ugrin": {
   "kep": "43_morgan_10r",
@@ -106,16 +125,21 @@
   "szerzo": "",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._10r.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "Morgan-biblia, 13. század",
+  "rovid_en": "Morgan Bible, 13th century"
  },
  "arc_matyas": {
-  "kep": "36_ince_lyon",
-  "mit": "IV. Ince a lyoni zsinaton",
-  "keszult": "a kép készülésének ideje bizonytalan",
-  "szerzo": "",
+  "kep": "84_fopap_kepes",
+  "mit": "Főpap, részlet a pápát kiátkozó budai papok képéből (Képes Krónika, 134. oldal)",
+  "keszult": "1360 körül",
+  "szerzo": "Márk Kálti",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Innocent_IV_-_Council_of_Lyon_-_002r_detail.jpg",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_134.oldal_-_A_budai_papok_ki%C3%A1tkozz%C3%A1k_a_p%C3%A1p%C3%A1t.jpg",
+  "rola": false,
+  "mit_en": "A prelate, a detail from the priests of Buda cursing the pope (Illuminated Chronicle, page 134)",
+  "rovid": "Főpap, Képes Krónika, 14. század",
+  "rovid_en": "A prelate, Illuminated Chronicle, 14th century"
  },
  "arc_posa": {
   "kep": "03_tatarok_kepes",
@@ -124,7 +148,9 @@
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_125.oldal_-_A_tat%C3%A1rok_els%C5%91_bej%C3%B6vetele.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "A tatárok bejövetele, Képes Krónika, 14. század",
+  "rovid_en": "The coming of the Tatars, Illuminated Chronicle, 14th century"
  },
  "arc_nyugat": {
   "kep": "04_bela_ottokar",
@@ -133,7 +159,9 @@
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_126.oldal_-_IV._B%C3%A9la_harca_II._Ottok%C3%A1r_cseh_kir%C3%A1llyal.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "Csatakép, Képes Krónika, 14. század",
+  "rovid_en": "A battle, Illuminated Chronicle, 14th century"
  },
  "arc_szaszok": {
   "kep": "42_morgan_kohajito",
@@ -142,115 +170,69 @@
   "szerzo": "Unknown",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Old_Testament_miniatures_with_Latin%2C_Persian%2C_and_Judeo-Persian_inscriptions_-_Google_Art_Project_%28cropped_trebuchet%29.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "Morgan-biblia, 13. század",
+  "rovid_en": "Morgan Bible, 13th century"
  },
  "arc_tarnok": {
-  "kep": "12_bela_denar",
-  "mit": "IV. Béla dénárjai, rajz",
-  "keszult": "1896-os rajz",
-  "szerzo": "Szilágyi Sándor",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Bela4_denary.jpg",
-  "rola": false
- },
- "jel_tanacs": {
-  "kep": "02_bela_koronazas",
-  "mit": "IV. Béla koronázása (Képes Krónika)",
+  "kep": "83_ratotok",
+  "mit": "Olivér és Rátold, a Rátót nemzetség ősei (Képes Krónika, 30. oldal)",
   "keszult": "1360 körül",
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_125.oldal_-_IV._B%C3%A9la_koron%C3%A1z%C3%A1sa.jpg",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_30.oldal_-_Oliv%C3%A9r_%C3%A9s_R%C3%A1told.jpg",
+  "rola": false,
+  "mit_en": "Oliver and Rátold, ancestors of the Rátót kindred (Illuminated Chronicle, page 30)",
+  "rovid": "Olivér és Rátold, a Rátótok ősei, Képes Krónika, 14. század",
+  "rovid_en": "Oliver and Rátold, forebears of the Rátóts, Illuminated Chronicle, 14th century"
  },
- "jel_kunok": {
-  "kep": "06_szent_laszlo_kun",
-  "mit": "Szent László és a kun harca (Képes Krónika)",
-  "keszult": "1360 körül",
-  "szerzo": "Kálti Márk",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Szent_L%C3%A1szl%C3%B3_%C3%A9s_a_kun_harca.jpg",
-  "rola": false
- },
- "jel_kijev": {
-  "kep": "26_szuzdal",
-  "mit": "Szuzdal feldúlása (orosz képes krónika)",
-  "keszult": "16. század",
-  "szerzo": "Anonymous Russian manuscript illuminators, 1560-1570s Facial Chronicle (Illustrated Chronicle of Ivan the Terrible) (in 10 volumes: pdf, pdf with translation)Public domain image",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Sacking_of_Suzdal_by_Batu_Khan.jpg",
-  "rola": false
- },
- "jel_denes": {
-  "kep": "03_tatarok_kepes",
-  "mit": "A tatárok bejövetele (Képes Krónika)",
+ "jel_kunbe": {
+  "kep": "82_kunok_kepes",
+  "mit": "Kunok, részlet IV. László 1290-es megölésének képéből (Képes Krónika, 129. oldal)",
   "keszult": "1360 körül",
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_125.oldal_-_A_tat%C3%A1rok_els%C5%91_bej%C3%B6vetele.jpg",
-  "rola": false
- },
- "jel_ugrin": {
-  "kep": "43_morgan_10r",
-  "mit": "Morgan-biblia, 10r, csata",
-  "keszult": "1240–50-es évek",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._10r.jpg",
-  "rola": false
- },
- "jel_szokott": {
-  "kep": "10_hidcsata",
-  "mit": "Lovas csata egy hídon, a Commons szerint a muhi csata",
-  "keszult": "13. század a Commons szerint; kézirat azonosítandó",
-  "szerzo": "Anonymous illumination",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Battle_of_Mohi_1241.PNG",
-  "rola": false
- },
- "jel_frigyes": {
-  "kep": "32_frigyes_osztrak",
-  "mit": "Harcias Frigyes (Babenberg-családfa)",
-  "keszult": "1489–1492",
-  "szerzo": "Hans Part",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Herzog_Friedrich_II._Babenberg.jpg",
-  "rola": false
- },
- "jel_futas": {
-  "kep": "27_paris_tatarok",
-  "mit": "Tatárok (Matthew Paris)",
-  "keszult": "13. század",
-  "szerzo": "Matthew Paris",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Chronica_Majora%2C_Invasion_of_Tartars%2C_1241%2C_original.jpg",
-  "rola": false
- },
- "jel_csata": {
-  "kep": "44_morgan_23v",
-  "mit": "Morgan-biblia, 23v",
-  "keszult": "1240–50-es évek",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._23v.jpg",
-  "rola": false
- },
- "jel_ostrom": {
-  "kep": "20_mongol_ostrom",
-  "mit": "Mongol ostrom kőhajítóval (Dzsámi at-taváríh)",
-  "keszult": "1307 körül",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:MongolsBesiegingACityInTheMiddleEast13thCentury.jpg",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_129.oldal_-_A_meg%C3%B6lt_Kun_L%C3%A1szl%C3%B3_%C3%A9s_gyilkosai.jpg",
+  "rola": false,
+  "mit_en": "Cumans, a detail from the killing of Ladislaus IV in 1290 (Illuminated Chronicle, page 129)",
+  "rovid": "Kunok, Képes Krónika, 14. század",
+  "rovid_en": "Cumans, Illuminated Chronicle, 14th century"
  },
  "jel_pest": {
-  "kep": "46_buda_schedel",
-  "mit": "Buda (Schedel-krónika)",
-  "keszult": "1493",
-  "szerzo": "Michel Wolgemut, Wilhelm Pleydenwurff (Text: Hartmann Schedel)",
+  "kep": "86_kotony_kronika",
+  "mit": "Kötöny (Kotyan) ajándékokat visz vejének, Msztyiszlav halicsi fejedelemnek (Képes Évkönyvek, Oroszország)",
+  "keszult": "1568 körül",
+  "szerzo": "ismeretlen orosz kódexfestők",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Nuremberg_chronicles_-_BVJA.png",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:%D0%A5%D0%B0%D0%BD_%D0%9A%D0%BE%D1%82%D1%8F%D0%BD_%D0%BE%D0%B4%D0%B0%D1%80%D0%B8%D0%B2%D0%B0%D0%B5%D1%82_%D0%BF%D0%BE%D0%B4%D0%B0%D1%80%D0%BA%D0%B0%D0%BC%D0%B8_%D0%9C%D1%81%D1%82%D0%B8%D1%81%D0%BB%D0%B0%D0%B2%D0%B0_%D0%A3%D0%B4%D0%B0%D1%82%D0%BD%D0%BE%D0%B3%D0%BE.png",
+  "rola": false,
+  "mit_en": "Köten (Kotyan) brings gifts to his son-in-law, Prince Mstislav of Halych (Illustrated Chronicle, Russia)",
+  "rovid": "Kötöny ajándékot visz a halicsi fejedelemnek, orosz krónika, 16. század",
+  "rovid_en": "Köten brings gifts to the prince of Halych, Russian chronicle, 16th century"
+ },
+ "jel_kijev": {
+  "kep": "81_kijev_1240",
+  "mit": "Kijev ostroma 1240-ben, a cári Képes Krónika miniatúrája. Három évszázaddal később készült",
+  "keszult": "16. század",
+  "szerzo": "",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Siege_of_Kiev_(1240).png",
+  "rola": false,
+  "mit_en": "The siege of Kiev in 1240, from the Russian Illustrated Chronicle, painted three centuries later",
+  "rovid": "Kijev ostroma, orosz krónika, 16. század",
+  "rovid_en": "The siege of Kiev, Russian chronicle, 16th century"
+ },
+ "jel_haditanacs": {
+  "kep": "80_morgan_40v",
+  "mit": "Morgan-biblia, 40v: Dávid király fogadja Tóu király követeit (felső sor, balra)",
+  "keszult": "1244–1254 körül",
+  "szerzo": "",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638,_fol._40v.jpg",
+  "rola": false,
+  "mit_en": "Morgan Bible, fol. 40v: King David receives the envoys of King Toi (upper row, left)",
+  "rovid": "Király és követei, Morgan-biblia, 13. század",
+  "rovid_en": "A king and envoys, Morgan Bible, 13th century"
  },
  "jel_csata1": {
   "kep": "29_legnica_2",
@@ -259,52 +241,20 @@
   "szerzo": "",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Battle_of_Legnica1241-From_Legend_of_Saint_Hedwig.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "A legnicai csata, Hedvig-kódex, 14. század",
+  "rovid_en": "The battle of Legnica, Hedwig Codex, 14th century"
  },
- "jel_csata2": {
-  "kep": "23_valijan",
-  "mit": "Mongol lovascsata, 1221",
-  "keszult": "1430",
-  "szerzo": "Sayf al-Vâhidî. Hérât. Afghanistan",
+ "jel_futas": {
+  "kep": "03_tatarok_kepes",
+  "mit": "A tatárok bejövetele (Képes Krónika)",
+  "keszult": "1360 körül",
+  "szerzo": "Márk Kálti",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Bataille_de_v%C3%A2liy%C3%A2n_%281221%29.jpeg",
-  "rola": false
- },
- "jel_csata3": {
-  "kep": "45_morgan_24v",
-  "mit": "Morgan-biblia, 24v",
-  "keszult": "1240–50-es évek",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._24v.jpg",
-  "rola": false
- },
- "jel_keres": {
-  "kep": "45_morgan_24v",
-  "mit": "Morgan-biblia, 24v",
-  "keszult": "1240–50-es évek",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._24v.jpg",
-  "rola": false
- },
- "jel_keres2": {
-  "kep": "44_morgan_23v",
-  "mit": "Morgan-biblia, 23v",
-  "keszult": "1240–50-es évek",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._23v.jpg",
-  "rola": false
- },
- "jel_megtagad": {
-  "kep": "43_morgan_10r",
-  "mit": "Morgan-biblia, 10r, csata",
-  "keszult": "1240–50-es évek",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._10r.jpg",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_125.oldal_-_A_tat%C3%A1rok_els%C5%91_bej%C3%B6vetele.jpg",
+  "rola": false,
+  "rovid": "A tatárok bejövetele, Képes Krónika, 14. század",
+  "rovid_en": "The coming of the Tatars, Illuminated Chronicle, 14th century"
  },
  "jel_kan": {
   "kep": "76_batu_bnf",
@@ -314,124 +264,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Batu_Khan_on_the_Throne_by_Rashid_al-Din.jpg",
   "rola": false,
-  "mit_en": "Batu enthroned, Rashid al-Din, BnF Suppl. persan 1113, f. 91r"
- },
- "jel_menekultek": {
-  "kep": "09_thuroczy",
-  "mit": "Tatárjárás (Thuróczy-krónika)",
-  "keszult": "1488",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Thur%C3%B3czy_Tat%C3%A1rj%C3%A1r%C3%A1s.JPG",
-  "rola": false
- },
- "jel_jeg": {
-  "kep": "19_mongol_lovasok",
-  "mit": "Mongol lovasok (Dzsámi at-taváríh)",
-  "keszult": "14. század eleje",
-  "szerzo": "Sayf al-Vâhidî. Hérât. Afghanistan",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:MongolCavalrymen.jpg",
-  "rola": false
- },
- "jel_sziget": {
-  "kep": "47_klissza",
-  "mit": "Klissza vára, mai fotó",
-  "keszult": "2019",
-  "szerzo": "Bernard Gagnon",
-  "licenc": "CC BY-SA 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Fortress_of_Klis_06.jpg",
-  "rola": false
- },
- "jel_kivonulas": {
-  "kep": "56_zsambek",
-  "mit": "Zsámbék, templomrom, mai fotó",
-  "keszult": "2025",
-  "szerzo": "OrionNimrod",
-  "licenc": "CC0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Zs%C3%A1mb%C3%A9ki_templom_%282025.10%29_-_1.jpg",
-  "rola": false
- },
- "jel_hazater": {
-  "kep": "57_ocsa",
-  "mit": "Ócsa, templom, mai fotó",
-  "keszult": "2014",
-  "szerzo": "Szalay3",
-  "licenc": "CC BY-SA 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Hungary%2C_%C3%93csa%2C_a_Premontrei_kolostor_01.JPG",
-  "rola": false
- },
- "jel_varurak": {
-  "kep": "53_szepesvar",
-  "mit": "Szepesvár, mai fotó",
-  "keszult": "2019",
-  "szerzo": "Ingo Mehling",
-  "licenc": "CC BY-SA 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Spissky_hrad_west.jpg",
-  "rola": false
- },
- "jel_halics": {
-  "kep": "42_morgan_kohajito",
-  "mit": "Morgan-biblia, ostrom kőhajítóval",
-  "keszult": "1245 körül",
-  "szerzo": "Unknown",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Old_Testament_miniatures_with_Latin%2C_Persian%2C_and_Judeo-Persian_inscriptions_-_Google_Art_Project_%28cropped_trebuchet%29.jpg",
-  "rola": false
- },
- "jel_lajta": {
-  "kep": "04_bela_ottokar",
-  "mit": "IV. Béla harca Ottokárral (Képes Krónika)",
-  "keszult": "1360 körül",
-  "szerzo": "Márk Kálti",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_126.oldal_-_IV._B%C3%A9la_harca_II._Ottok%C3%A1r_cseh_kir%C3%A1llyal.jpg",
-  "rola": false
- },
- "jel_kunvissza": {
-  "kep": "07_kun_viselet",
-  "mit": "IV. László kun viseletben (Képes Krónika)",
-  "keszult": "1360 körül",
-  "szerzo": "Márk Kálti",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Chronicon_Pictum_P128_IV._L%C3%A1szl%C3%B3_kun_viseletben.JPG",
-  "rola": false
- },
- "jel_johannita": {
-  "kep": "52_visegrad",
-  "mit": "Visegrád, Salamon-torony, mai fotó",
-  "keszult": "2013",
-  "szerzo": "V.Mariann",
-  "licenc": "CC BY-SA 3.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Visegr%C3%A1d%2C_Salamon-torony_a_kapub%C3%B3l.JPG",
-  "rola": false
- },
- "jel_ellenajanlat": {
-  "kep": "35_lyon",
-  "mit": "A lyoni zsinat (Matthew Paris)",
-  "keszult": "13. század",
-  "szerzo": "Matthew Paris",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Matthew_Paris%2C_First_Council_of_Lyon.jpg",
-  "rola": false
- },
- "jel_igeret": {
-  "kep": "11_maria_pecset",
-  "mit": "Laszkarisz Mária királyné pecsétje",
-  "keszult": "1270",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Laszkarisz_M%C3%A1ria_kir%C3%A1lyn%C3%A9_pecs%C3%A9tje_-_1270.jpg",
-  "rola": false
- },
- "jel_hainburg": {
-  "kep": "54_leka",
-  "mit": "Léka vára, mai légi fotó",
-  "keszult": "2012",
-  "szerzo": "Arcomonte26",
-  "licenc": "CC BY-SA 3.0 at",
-  "lap": "https://commons.wikimedia.org/wiki/File:Burg_Lockenhaus%2C_Luftbild_1.JPG",
-  "rola": false
+  "mit_en": "Batu enthroned, Rashid al-Din, BnF Suppl. persan 1113, f. 91r",
+  "rovid": "Batu a trónján, perzsa krónika, 15. század",
+  "rovid_en": "Batu enthroned, Persian chronicle, 15th century"
  },
  "jel_erzsebet": {
   "kep": "38_margit_erzsebet",
@@ -440,125 +275,20 @@
   "szerzo": "Simone Martini",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Simone_Martini_-_St_Elisabeth%2C_St_Margaret_and_Henry_of_Hungary_-_WGA21397.jpg",
-  "rola": false
- },
- "jel_fogadalom": {
-  "kep": "38_margit_erzsebet",
-  "mit": "Szent Erzsébet, Margit és Imre herceg (Simone Martini)",
-  "keszult": "1318",
-  "szerzo": "Simone Martini",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Simone_Martini_-_St_Elisabeth%2C_St_Margaret_and_Henry_of_Hungary_-_WGA21397.jpg",
-  "rola": false
- },
- "jel_rosszpenz": {
-  "kep": "12_bela_denar",
-  "mit": "IV. Béla dénárjai, rajz",
-  "keszult": "1896-os rajz",
-  "szerzo": "Szilágyi Sándor",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Bela4_denary.jpg",
-  "rola": false
- },
- "jel_level": {
-  "kep": "24_gujuk_level",
-  "mit": "Güjük levele IV. Ince pápához",
-  "keszult": "1246",
-  "szerzo": "Güyük Khan",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:LetterGuyugToInnocence.jpg",
-  "rola": false
- },
- "jel_szekek": {
-  "kep": "05_istvan_koronazas",
-  "mit": "V. István koronázása (Képes Krónika)",
-  "keszult": "1360 körül",
-  "szerzo": "Márk Kálti",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_127.oldal_-_V._Istv%C3%A1n_koron%C3%A1z%C3%A1sa.jpg",
-  "rola": false
- },
- "jel_kunbe": {
-  "kep": "40_kun_szobor",
-  "mit": "Kun kőszobor",
-  "keszult": "11. század körül",
-  "szerzo": "Kipchak people",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Baba_030.jpg",
-  "rola": false
- },
- "jel_foldker": {
-  "kep": "61_bela_pecset",
-  "mit": "IV. Béla első kettős pecsétjének hátlapja: háromszögű pajzsban kettős kereszt",
-  "keszult": "1235–1241",
-  "szerzo": "OrionNimrod / feltöltő: OrionNimrod",
-  "licenc": "CC BY-SA 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:IV._B%C3%A9la_kir%C3%A1ly_(1235-1270)_els%C5%91_kett%C5%91s_fels%C3%A9gpecs%C3%A9tj%C3%A9nek_h%C3%A1tlapja_(1235-1241).jpg",
   "rola": false,
-  "mit_en": "Reverse of the first double seal of Béla IV, double cross on a shield"
+  "rovid": "Szent Erzsébet, Simone Martini freskója, 14. század",
+  "rovid_en": "Saint Elizabeth, fresco by Simone Martini, 14th century"
  },
- "jel_vetes": {
-  "kep": "06_szent_laszlo_kun",
-  "mit": "Szent László és a kun harca (Képes Krónika)",
-  "keszult": "1360 körül",
-  "szerzo": "Kálti Márk",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Szent_L%C3%A1szl%C3%B3_%C3%A9s_a_kun_harca.jpg",
-  "rola": false
- },
- "jel_megteres": {
-  "kep": "55_jak",
-  "mit": "Ják, templomkapu, mai fotó",
-  "keszult": "2018",
-  "szerzo": "Nxr-at",
-  "licenc": "CC BY-SA 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Church_portal_of_Abbey_church_in_J%C3%A1k_01.JPG",
-  "rola": false
- },
- "jel_kettore": {
-  "kep": "13_esztergom_latin_pecset",
-  "mit": "Az esztergomi latin polgárok pecsétje",
-  "keszult": "13. század",
+ "jel_kivonulas": {
+  "kep": "09_thuroczy",
+  "mit": "Tatárjárás (Thuróczy-krónika)",
+  "keszult": "1488",
   "szerzo": "",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Latins_in_Esztergom%2C_13th_century.jpg",
-  "rola": false
- },
- "jel_rusz": {
-  "kep": "18_mongol_ijasz",
-  "mit": "Lovas íjász, Ming-kori festmény",
-  "keszult": "15–16. század",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:MongolArcher.jpg",
-  "rola": false
- },
- "jel_pereg": {
-  "kep": "08_fehervar_eg",
-  "mit": "Székesfehérvár lángokban (Képes Krónika)",
-  "keszult": "14. század; melyik eseményt ábrázolja, ellenőrizendő",
-  "szerzo": "Egy ismeretlen krónikás",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Sz%C3%A9kesfeh%C3%A9rv%C3%A1r_in_fire.jpg",
-  "rola": false
- },
- "jel_uthaza": {
-  "kep": "50_fehervar_rom",
-  "mit": "Fehérvár, romkert, mai fotó",
-  "keszult": "2007",
-  "szerzo": "Attila Král",
-  "licenc": "CC BY-SA 3.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Szekesfehervar_Romkert_01.JPG",
-  "rola": false
- },
- "jel_margit": {
-  "kep": "39_kinga",
-  "mit": "Szent Kinga",
-  "keszult": "1686",
-  "szerzo": "Grzegorz Czarnic",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:%C5%9Awi%C4%99ta_Kinga.jpeg",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:Thur%C3%B3czy_Tat%C3%A1rj%C3%A1r%C3%A1s.JPG",
+  "rola": false,
+  "rovid": "A tatárok Magyarországon, Thuróczy-krónika, 15. század",
+  "rovid_en": "The Tatars in Hungary, Thuróczy Chronicle, 15th century"
  },
  "jel_budahegy": {
   "kep": "46_buda_schedel",
@@ -567,188 +297,108 @@
   "szerzo": "Michel Wolgemut, Wilhelm Pleydenwurff (Text: Hartmann Schedel)",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Nuremberg_chronicles_-_BVJA.png",
-  "rola": false
+  "rola": false,
+  "rovid": "Buda, Schedel krónikája, 15. század",
+  "rovid_en": "Buda, Schedel’s chronicle, 15th century"
  },
- "jel_so": {
-  "kep": "12_bela_denar",
-  "mit": "IV. Béla dénárjai, rajz",
-  "keszult": "1896-os rajz",
-  "szerzo": "Szilágyi Sándor",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Bela4_denary.jpg",
-  "rola": false
- },
- "jel_fegyver": {
-  "kep": "43_morgan_10r",
-  "mit": "Morgan-biblia, 10r, csata",
+ "jel_csata": {
+  "kep": "44_morgan_23v",
+  "mit": "Morgan-biblia, 23v",
   "keszult": "1240–50-es évek",
   "szerzo": "",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._10r.jpg",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._23v.jpg",
+  "rola": false,
+  "rovid": "Csata, Morgan-biblia, 13. század",
+  "rovid_en": "Battle, Morgan Bible, 13th century"
  },
- "jel_eskutetel": {
-  "kep": "04_bela_ottokar",
-  "mit": "IV. Béla harca Ottokárral (Képes Krónika)",
-  "keszult": "1360 körül",
-  "szerzo": "Márk Kálti",
+ "jel_csata2": {
+  "kep": "23_valijan",
+  "mit": "Mongol lovascsata, 1221",
+  "keszult": "1430",
+  "szerzo": "Sayf al-Vâhidî. Hérât. Afghanistan",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_126.oldal_-_IV._B%C3%A9la_harca_II._Ottok%C3%A1r_cseh_kir%C3%A1llyal.jpg",
-  "rola": false
+  "lap": "https://commons.wikimedia.org/wiki/File:Bataille_de_v%C3%A2liy%C3%A2n_%281221%29.jpeg",
+  "rola": false,
+  "rovid": "Mongol lovasok, perzsa krónika, 15. század",
+  "rovid_en": "Mongol horsemen, Persian chronicle, 15th century"
  },
- "jel_kiralyfi": {
-  "kep": "47_klissza",
-  "mit": "Klissza vára, mai fotó",
-  "keszult": "2019",
-  "szerzo": "Bernard Gagnon",
-  "licenc": "CC BY-SA 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Fortress_of_Klis_06.jpg",
-  "rola": false
- },
- "jel_hodolat": {
-  "kep": "34_frigyes_paris",
-  "mit": "II. Frigyes (Matthew Paris)",
-  "keszult": "13. század",
-  "szerzo": "AnonymousUnknown author",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Fridrich2-paris.jpg",
-  "rola": false
- },
- "jel_kincstar": {
-  "kep": "14_korona_eleje",
-  "mit": "A Szent Korona elölről",
-  "keszult": "fotó, 2006",
-  "szerzo": "hu:Szerkesztő:Tolfavi (a kép szerzője; feltöltő a magyar nyelvű Wikipédiában)",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:A_Szent_Korona_el%C3%B6lr%C5%91l_2.jpg",
-  "rola": false
- },
- "jel_kompok": {
-  "kep": "10_hidcsata",
-  "mit": "Lovas csata egy hídon, a Commons szerint a muhi csata",
-  "keszult": "13. század a Commons szerint; kézirat azonosítandó",
-  "szerzo": "Anonymous illumination",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Battle_of_Mohi_1241.PNG",
-  "rola": false
- },
- "jel_ehinseg": {
-  "kep": "56_zsambek",
-  "mit": "Zsámbék, templomrom, mai fotó",
-  "keszult": "2025",
-  "szerzo": "OrionNimrod",
-  "licenc": "CC0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Zs%C3%A1mb%C3%A9ki_templom_%282025.10%29_-_1.jpg",
-  "rola": false
- },
- "jel_rabok": {
-  "kep": "27_paris_tatarok",
-  "mit": "Tatárok (Matthew Paris)",
-  "keszult": "13. század",
-  "szerzo": "Matthew Paris",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Chronica_Majora%2C_Invasion_of_Tartars%2C_1241%2C_original.jpg",
-  "rola": false
- },
- "jel_telepes": {
-  "kep": "53_szepesvar",
-  "mit": "Szepesvár, mai fotó",
-  "keszult": "2019",
-  "szerzo": "Ingo Mehling",
-  "licenc": "CC BY-SA 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Spissky_hrad_west.jpg",
-  "rola": false
- },
- "jel_kronika": {
-  "kep": "09_thuroczy",
-  "mit": "Tatárjárás (Thuróczy-krónika)",
-  "keszult": "1488",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Thur%C3%B3czy_Tat%C3%A1rj%C3%A1r%C3%A1s.JPG",
-  "rola": false
- },
- "jel_varosjog": {
-  "kep": "13_esztergom_latin_pecset",
-  "mit": "Az esztergomi latin polgárok pecsétje",
-  "keszult": "13. század",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Latins_in_Esztergom%2C_13th_century.jpg",
-  "rola": false
- },
- "jel_titok1": {
-  "kep": "11_maria_pecset",
-  "mit": "Laszkarisz Mária királyné pecsétje",
-  "keszult": "1270",
-  "szerzo": "",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Laszkarisz_M%C3%A1ria_kir%C3%A1lyn%C3%A9_pecs%C3%A9tje_-_1270.jpg",
-  "rola": false
- },
- "jel_titok2": {
-  "kep": "02_bela_koronazas",
-  "mit": "IV. Béla koronázása (Képes Krónika)",
-  "keszult": "1360 körül",
-  "szerzo": "Márk Kálti",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_125.oldal_-_IV._B%C3%A9la_koron%C3%A1z%C3%A1sa.jpg",
-  "rola": false
- },
- "jel_haditanacs": {
-  "kep": "30_hedvig_csalad",
-  "mit": "Szent Hedvig családja, köztük Henrik herceg",
-  "keszult": "14. század",
-  "szerzo": "Creator:Mikołaj Pruzia",
-  "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Saint_Hedwig%27s_family.jpg",
-  "rola": false
- },
- "jel_gyoztesar": {
+ "jel_csata3": {
   "kep": "45_morgan_24v",
   "mit": "Morgan-biblia, 24v",
   "keszult": "1240–50-es évek",
   "szerzo": "",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._24v.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "Csata, Morgan-biblia, 13. század",
+  "rovid_en": "Battle, Morgan Bible, 13th century"
  },
- "jel_kunhos": {
+ "jel_vegbela": {
   "kep": "01_bela_diszben",
   "mit": "IV. Béla uralkodói díszben (Képes Krónika)",
   "keszult": "1360 körül",
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_126.oldal_-_IV._B%C3%A9la_uralkod%C3%B3i_d%C3%ADszben.jpg",
-  "rola": false
+  "rola": false,
+  "rovid": "IV. Béla, Képes Krónika, 14. század",
+  "rovid_en": "Béla IV, Illuminated Chronicle, 14th century"
  },
- "jel_eskud": {
-  "kep": "51_pannonhalma",
-  "mit": "Pannonhalma, templomboltozat, mai fotó",
-  "keszult": "2024",
-  "szerzo": "Dguendel",
-  "licenc": "CC BY 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Pannonhalma_Archabbey%2C_the_church%2C_vaults.jpg",
-  "rola": false
+ "jel_vegrom": {
+  "kep": "56_zsambek",
+  "mit": "Zsámbék, templomrom, mai fotó",
+  "keszult": "2025",
+  "szerzo": "OrionNimrod",
+  "licenc": "CC0",
+  "lap": "https://commons.wikimedia.org/wiki/File:Zs%C3%A1mb%C3%A9ki_templom_%282025.10%29_-_1.jpg",
+  "rola": false,
+  "rovid": "A zsámbéki templomrom, 13. század",
+  "rovid_en": "The ruined church of Zsámbék, 13th century"
  },
- "jel_eskuter": {
-  "kep": "36_ince_lyon",
-  "mit": "IV. Ince a lyoni zsinaton",
-  "keszult": "a kép készülésének ideje bizonytalan",
+ "jel_vegfogoly": {
+  "kep": "27_paris_tatarok",
+  "mit": "Tatárok (Matthew Paris)",
+  "keszult": "13. század",
+  "szerzo": "Matthew Paris",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Chronica_Majora%2C_Invasion_of_Tartars%2C_1241%2C_original.jpg",
+  "rola": false,
+  "rovid": "Tatár lovas, Matthew Paris rajza, 13. század",
+  "rovid_en": "A Tatar horseman, drawn by Matthew Paris, 13th century"
+ },
+ "jel_vegostrom": {
+  "kep": "20_mongol_ostrom",
+  "mit": "Mongol ostrom kőhajítóval (Dzsámi at-taváríh)",
+  "keszult": "1307 körül",
   "szerzo": "",
   "licenc": "Public domain",
-  "lap": "https://commons.wikimedia.org/wiki/File:Innocent_IV_-_Council_of_Lyon_-_002r_detail.jpg",
-  "rola": false
- },
- "jel_ketur": {
-  "kep": "75_gergely_mozaik",
-  "mit": "IX. Gergely mozaikképe a régi Szent Péter-bazilika homlokzatáról",
-  "keszult": "1227–1241",
-  "szerzo": "Francesco Bini / feltöltő: Sailko",
-  "licenc": "CC BY-SA 4.0",
-  "lap": "https://commons.wikimedia.org/wiki/File:Ritratto_di_gregorio_ix,_dalla_facciata_dell%27antica_basilica_di_s._pietro,_1225-50_ca._(museo_di_roma)_01.jpg",
+  "lap": "https://commons.wikimedia.org/wiki/File:MongolsBesiegingACityInTheMiddleEast13thCentury.jpg",
   "rola": false,
-  "mit_en": "Mosaic portrait of Gregory IX from the façade of Old St Peter's"
+  "rovid": "Mongol ostrom, perzsa krónika, 14. század",
+  "rovid_en": "A Mongol siege, Persian chronicle, 14th century"
+ },
+ "jel_penz": {
+  "kep": "12_bela_denar",
+  "mit": "IV. Béla dénárjai, rajz",
+  "keszult": "1896-os rajz",
+  "szerzo": "Szilágyi Sándor",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Bela4_denary.jpg",
+  "rola": false,
+  "rovid": "IV. Béla dénárjai, 19. századi rajz",
+  "rovid_en": "Pennies of Béla IV, 19th-century drawing"
+ },
+ "jel_koronazas": {
+  "kep": "02_bela_koronazas",
+  "mit": "IV. Béla koronázása (Képes Krónika)",
+  "keszult": "1360 körül",
+  "szerzo": "Márk Kálti",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_125.oldal_-_IV._B%C3%A9la_koron%C3%A1z%C3%A1sa.jpg",
+  "rola": false,
+  "rovid": "IV. Béla koronázása, Képes Krónika, 14. század",
+  "rovid_en": "The coronation of Béla IV, Illuminated Chronicle, 14th century"
  },
  "cim_magyar": {
   "kep": "61_bela_pecset",
@@ -758,7 +408,9 @@
   "licenc": "CC BY-SA 4.0",
   "lap": "https://commons.wikimedia.org/wiki/File:IV._B%C3%A9la_kir%C3%A1ly_(1235-1270)_els%C5%91_kett%C5%91s_fels%C3%A9gpecs%C3%A9tj%C3%A9nek_h%C3%A1tlapja_(1235-1241).jpg",
   "rola": false,
-  "mit_en": "Reverse of the first double seal of Béla IV, double cross on a shield"
+  "mit_en": "Reverse of the first double seal of Béla IV, double cross on a shield",
+  "rovid": "IV. Béla kettős pecsétje, 13. század",
+  "rovid_en": "Double seal of Béla IV, 13th century"
  },
  "cim_ausztria": {
   "kep": "62_frigyes_pecset",
@@ -768,7 +420,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Frederick_II,_Duke_of_Austria.jpg",
   "rola": false,
-  "mit_en": "Equestrian seal of Duke Frederick II as Duke of Austria, shield with a fess"
+  "mit_en": "Equestrian seal of Duke Frederick II as Duke of Austria, shield with a fess",
+  "rovid": "Harcias Frigyes lovaspecsétje, 13. század",
+  "rovid_en": "Seal of Frederick the Quarrelsome, 13th century"
  },
  "cim_cseh": {
   "kep": "63_vencel_sas",
@@ -778,9 +432,11 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:PecetprinceVaclavaI.jpg",
   "rola": false,
-  "mit_en": "Seal of Wenceslaus as prince of Plzeň, shield with an eagle"
+  "mit_en": "Seal of Wenceslaus as prince of Plzeň, shield with an eagle",
+  "rovid": "Vencel herceg pecsétje, 13. század",
+  "rovid_en": "Seal of Duke Wenceslaus, 13th century"
  },
- "cim_lengyel": {
+ "cim_szilezia": {
   "kep": "64_henrik_pecset",
   "mit": "II. Jámbor Henrik pecsétje: álló herceg, sasos pajzzsal (a sas mellén félhold alakú pánt)",
   "keszult": "1224–1240 (a rajz későbbi)",
@@ -788,7 +444,33 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Henryk_II_Pobo%C5%BCny_seal.PNG",
   "rola": false,
-  "mit_en": "Seal of Henry II the Pious, standing duke with an eagle shield"
+  "mit_en": "Seal of Henry II the Pious, standing duke with an eagle shield",
+  "rovid": "Jámbor Henrik pecsétje, 13. század",
+  "rovid_en": "Seal of Henry the Pious, 13th century"
+ },
+ "cim_krakko": {
+  "kep": "65_boleszlav_pecset",
+  "mit": "Szemérmes Boleszláv pecsétje: álló herceg, sasos pajzzsal; körirata krakkói és sandomierzi herceg",
+  "keszult": "1255 (metszet: 1854)",
+  "szerzo": "Friedrich A. Vossberg / feltöltő: Acoma",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Boleslav_Stydlin.jpg",
+  "rola": false,
+  "mit_en": "Seal of Bolesław V the Chaste, duke of Kraków and Sandomierz, with an eagle shield",
+  "rovid": "Szemérmes Boleszláv pecsétje, 13. század",
+  "rovid_en": "Seal of Bolesław the Chaste, 13th century"
+ },
+ "cim_mazovia": {
+  "kep": "77_konrad_oklevel",
+  "mit": "Mazóviai Konrád oklevele, rajta függő lovaspecsétje (AGAD, Varsó)",
+  "keszult": "1232–1233",
+  "szerzo": "",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:AGAD_Konrad_mazowiecki_handluje_z_Micha%C5%82em,_biskupem_kujawskim.jpg",
+  "rola": false,
+  "mit_en": "Charter of Konrad of Masovia with his pendent equestrian seal (AGAD, Warsaw)",
+  "rovid": "Mazóviai Konrád pecsétje, 13. század",
+  "rovid_en": "Seal of Konrad of Mazovia, 13th century"
  },
  "cim_velence": {
   "kep": "67_tiepolo_bulla",
@@ -798,7 +480,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Bolla_Jacopo_Tiepolo_-_Le_monete_di_Venezia_(page_117_crop).jpg",
   "rola": false,
-  "mit_en": "Lead bulla of Doge Jacopo Tiepolo, St Mark handing the banner to the doge"
+  "mit_en": "Lead bulla of Doge Jacopo Tiepolo, St Mark handing the banner to the doge",
+  "rovid": "Jacopo Tiepolo dózse ólombullája, 13. század",
+  "rovid_en": "Lead bull of Doge Jacopo Tiepolo, 13th century"
  },
  "cim_szerbia": {
   "kep": "68_vladiszlav_pecset",
@@ -808,7 +492,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Seal_of_Stefan_Vladislav.jpg",
   "rola": false,
-  "mit_en": "Double-sided seal of King Stefan Vladislav"
+  "mit_en": "Double-sided seal of King Stefan Vladislav",
+  "rovid": "Vladiszláv király pecsétje, 13. század",
+  "rovid_en": "Seal of King Vladislav, 13th century"
  },
  "cim_bulgaria": {
   "kep": "70_aszen_erme",
@@ -818,7 +504,9 @@
   "licenc": "CC BY-SA 2.5",
   "lap": "https://commons.wikimedia.org/wiki/File:Coin_of_Ivan_Asen_II.png",
   "rola": false,
-  "mit_en": "Coin of Ivan Asen II with St Demetrius"
+  "mit_en": "Coin of Ivan Asen II with St Demetrius",
+  "rovid": "Iván Aszen érméje, 13. század",
+  "rovid_en": "Coin of Ivan Asen, 13th century"
  },
  "cim_bosznia": {
   "kep": "71_ninoszlav_pecset",
@@ -828,7 +516,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Seal_of_Ban_Matej_Ninoslav,_1240.jpg",
   "rola": false,
-  "mit_en": "Seal of Ban Matej Ninoslav"
+  "mit_en": "Seal of Ban Matej Ninoslav",
+  "rovid": "Mátyás Ninoszláv bán pecsétje, 13. század",
+  "rovid_en": "Seal of Ban Matej Ninoslav, 13th century"
  },
  "cim_csaszar": {
   "kep": "72_augustalis",
@@ -838,7 +528,9 @@
   "licenc": "Public Domain Mark (PDM-owner)",
   "lap": "https://commons.wikimedia.org/wiki/File:Gold_augustalis_of_Frederick_II,_Brindisi.png",
   "rola": false,
-  "mit_en": "Gold augustalis of Frederick II, reverse with an eagle"
+  "mit_en": "Gold augustalis of Frederick II, reverse with an eagle",
+  "rovid": "II. Frigyes császár aranypénze, 13. század",
+  "rovid_en": "Gold coin of Emperor Frederick II, 13th century"
  },
  "cim_papa": {
   "kep": "74_gergely_bulla",
@@ -848,7 +540,9 @@
   "licenc": "CC BY 2.0",
   "lap": "https://commons.wikimedia.org/wiki/File:Medieval_papal_bulla_of_Pope_Gregory_IX_(FindID_548302).jpg",
   "rola": false,
-  "mit_en": "Lead bulla of Gregory IX with the heads of Peter and Paul"
+  "mit_en": "Lead bulla of Gregory IX with the heads of Peter and Paul",
+  "rovid": "IX. Gergely ólombullája, 13. század",
+  "rovid_en": "Lead bull of Gregory IX, 13th century"
  },
  "ur_ausztria": {
   "kep": "32_frigyes_osztrak",
@@ -857,7 +551,9 @@
   "szerzo": "Hans Part",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Herzog_Friedrich_II._Babenberg.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "Harcias Frigyes, 15. század",
+  "rovid_en": "Frederick the Quarrelsome, 15th century"
  },
  "ur_cseh": {
   "kep": "37_vencel",
@@ -866,18 +562,22 @@
   "szerzo": "",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:VaclavI.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "I. Vencel pecsétje, 13. század",
+  "rovid_en": "Seal of Wenceslaus I, 13th century"
  },
- "ur_lengyel": {
+ "ur_szilezia": {
   "kep": "31_henrik",
   "mit": "II. Jámbor Henrik (Hedvig-kódex)",
   "keszult": "1353",
   "szerzo": "",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Henryk_II_Pobo%C5%BCny_%28Hedwig_Codex%29.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "Jámbor Henrik, Hedvig-kódex, 14. század",
+  "rovid_en": "Henry the Pious, Hedwig Codex, 14th century"
  },
- "ur_lengyel2": {
+ "ur_krakko": {
   "kep": "65_boleszlav_pecset",
   "mit": "Szemérmes Boleszláv pecsétje: álló herceg, sasos pajzzsal; körirata krakkói és sandomierzi herceg",
   "keszult": "1255 (metszet: 1854)",
@@ -885,7 +585,21 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Boleslav_Stydlin.jpg",
   "rola": true,
-  "mit_en": "Seal of Bolesław V the Chaste, duke of Kraków and Sandomierz, with an eagle shield"
+  "mit_en": "Seal of Bolesław V the Chaste, duke of Kraków and Sandomierz, with an eagle shield",
+  "rovid": "Szemérmes Boleszláv pecsétje, 13. század",
+  "rovid_en": "Seal of Bolesław the Chaste, 13th century"
+ },
+ "ur_mazovia": {
+  "kep": "77_konrad_oklevel",
+  "mit": "Mazóviai Konrád oklevele, rajta függő lovaspecsétje (AGAD, Varsó)",
+  "keszult": "1232–1233",
+  "szerzo": "",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:AGAD_Konrad_mazowiecki_handluje_z_Micha%C5%82em,_biskupem_kujawskim.jpg",
+  "rola": true,
+  "mit_en": "Charter of Konrad of Masovia with his pendent equestrian seal (AGAD, Warsaw)",
+  "rovid": "Mazóviai Konrád pecsétje, 13. század",
+  "rovid_en": "Seal of Konrad of Mazovia, 13th century"
  },
  "ur_halics": {
   "kep": "66_danyiil",
@@ -895,7 +609,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B0%D0%BD%D0%B8%D0%B8%D0%BB_%D0%93%D0%B0%D0%BB%D0%B8%D1%86%D0%BA%D0%B8%D0%B9_(cropped).jpg",
   "rola": true,
-  "mit_en": "Daniel Romanovich, Illustrated Chronicle of Ivan the Terrible"
+  "mit_en": "Daniel Romanovich, Illustrated Chronicle of Ivan the Terrible",
+  "rovid": "Dániel fejedelem, orosz krónika, 16. század",
+  "rovid_en": "Prince Daniel, Russian chronicle, 16th century"
  },
  "ur_velence": {
   "kep": "67_tiepolo_bulla",
@@ -905,7 +621,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Bolla_Jacopo_Tiepolo_-_Le_monete_di_Venezia_(page_117_crop).jpg",
   "rola": true,
-  "mit_en": "Lead bulla of Doge Jacopo Tiepolo, St Mark handing the banner to the doge"
+  "mit_en": "Lead bulla of Doge Jacopo Tiepolo, St Mark handing the banner to the doge",
+  "rovid": "Jacopo Tiepolo dózse ólombullája, 13. század",
+  "rovid_en": "Lead bull of Doge Jacopo Tiepolo, 13th century"
  },
  "ur_szerbia": {
   "kep": "69_vladiszlav_fresko",
@@ -915,7 +633,9 @@
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Fresco_of_Stefan_Vladislav,_Mile%C5%A1eva.jpg",
   "rola": true,
-  "mit_en": "Founder portrait of Stefan Vladislav, Mileševa"
+  "mit_en": "Founder portrait of Stefan Vladislav, Mileševa",
+  "rovid": "Vladiszláv király, mileševai falkép, 13. század",
+  "rovid_en": "King Vladislav, fresco at Mileševa, 13th century"
  },
  "ur_bulgaria": {
   "kep": "70_aszen_erme",
@@ -925,7 +645,9 @@
   "licenc": "CC BY-SA 2.5",
   "lap": "https://commons.wikimedia.org/wiki/File:Coin_of_Ivan_Asen_II.png",
   "rola": true,
-  "mit_en": "Coin of Ivan Asen II with St Demetrius"
+  "mit_en": "Coin of Ivan Asen II with St Demetrius",
+  "rovid": "Iván Aszen érméje, 13. század",
+  "rovid_en": "Coin of Ivan Asen, 13th century"
  },
  "ur_csaszar": {
   "kep": "33_frigyes_csaszar",
@@ -934,7 +656,9 @@
   "szerzo": "",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Frederick_II_and_eagle.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "II. Frigyes császár, kódexkép, 13. század",
+  "rovid_en": "Emperor Frederick II, manuscript painting, 13th century"
  },
  "ur_papa": {
   "kep": "75_gergely_mozaik",
@@ -944,7 +668,9 @@
   "licenc": "CC BY-SA 4.0",
   "lap": "https://commons.wikimedia.org/wiki/File:Ritratto_di_gregorio_ix,_dalla_facciata_dell%27antica_basilica_di_s._pietro,_1225-50_ca._(museo_di_roma)_01.jpg",
   "rola": true,
-  "mit_en": "Mosaic portrait of Gregory IX from the façade of Old St Peter's"
+  "mit_en": "Mosaic portrait of Gregory IX from the façade of Old St Peter's",
+  "rovid": "IX. Gergely pápa, mozaik, 13. század",
+  "rovid_en": "Pope Gregory IX, mosaic, 13th century"
  },
  "ur_erzsebet": {
   "kep": "38_margit_erzsebet",
@@ -953,7 +679,9 @@
   "szerzo": "Simone Martini",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Simone_Martini_-_St_Elisabeth%2C_St_Margaret_and_Henry_of_Hungary_-_WGA21397.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "Szent Erzsébet, Simone Martini freskója, 14. század",
+  "rovid_en": "Saint Elizabeth, fresco by Simone Martini, 14th century"
  },
  "ur_kinga": {
   "kep": "39_kinga",
@@ -971,7 +699,9 @@
   "szerzo": "Márk Kálti",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_127.oldal_-_V._Istv%C3%A1n_koron%C3%A1z%C3%A1sa.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "V. István koronázása, Képes Krónika, 14. század",
+  "rovid_en": "The coronation of Stephen V, Illuminated Chronicle, 14th century"
  },
  "ur_papa2": {
   "kep": "36_ince_lyon",
@@ -980,6 +710,101 @@
   "szerzo": "",
   "licenc": "Public domain",
   "lap": "https://commons.wikimedia.org/wiki/File:Innocent_IV_-_Council_of_Lyon_-_002r_detail.jpg",
-  "rola": true
+  "rola": true,
+  "rovid": "IV. Ince pápa, kódexkép",
+  "rovid_en": "Pope Innocent IV, manuscript painting"
+ },
+ "pecs_ausztria": {
+  "kep": "62_frigyes_pecset",
+  "mit": "Harcias Frigyes osztrák hercegi lovaspecsétje, a pajzson pólya (a későbbi vörös-fehér-vörös)",
+  "keszult": "1230-as évek (metszet: 19. század)",
+  "szerzo": "Karl von Sava / feltöltő: Acoma",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Frederick_II,_Duke_of_Austria.jpg",
+  "rola": false,
+  "mit_en": "Equestrian seal of Duke Frederick II as Duke of Austria, shield with a fess",
+  "rovid": "Harcias Frigyes lovaspecsétje, 13. század",
+  "rovid_en": "Seal of Frederick the Quarrelsome, 13th century"
+ },
+ "pecs_cseh": {
+  "kep": "63_vencel_sas",
+  "mit": "Vencel pecsétje plzeňi hercegként, a háromszögű pajzson egyfejű sas",
+  "keszult": "1224 körül (rajz: 19. század vége)",
+  "szerzo": "August Sedláček / feltöltő: Acoma",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:PecetprinceVaclavaI.jpg",
+  "rola": false,
+  "mit_en": "Seal of Wenceslaus as prince of Plzeň, shield with an eagle",
+  "rovid": "Vencel herceg pecsétje, 13. század",
+  "rovid_en": "Seal of Duke Wenceslaus, 13th century"
+ },
+ "pecs_szilezia": {
+  "kep": "64_henrik_pecset",
+  "mit": "II. Jámbor Henrik pecsétje: álló herceg, sasos pajzzsal (a sas mellén félhold alakú pánt)",
+  "keszult": "1224–1240 (a rajz későbbi)",
+  "szerzo": "Anonymous / feltöltő: Mathiasrex",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Henryk_II_Pobo%C5%BCny_seal.PNG",
+  "rola": false,
+  "mit_en": "Seal of Henry II the Pious, standing duke with an eagle shield",
+  "rovid": "Jámbor Henrik pecsétje, 13. század",
+  "rovid_en": "Seal of Henry the Pious, 13th century"
+ },
+ "pecs_krakko": {
+  "kep": "65_boleszlav_pecset",
+  "mit": "Szemérmes Boleszláv pecsétje: álló herceg, sasos pajzzsal; körirata krakkói és sandomierzi herceg",
+  "keszult": "1255 (metszet: 1854)",
+  "szerzo": "Friedrich A. Vossberg / feltöltő: Acoma",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Boleslav_Stydlin.jpg",
+  "rola": false,
+  "mit_en": "Seal of Bolesław V the Chaste, duke of Kraków and Sandomierz, with an eagle shield",
+  "rovid": "Szemérmes Boleszláv pecsétje, 13. század",
+  "rovid_en": "Seal of Bolesław the Chaste, 13th century"
+ },
+ "had_magyar": {
+  "kep": "45_morgan_24v",
+  "mit": "Morgan-biblia, 24v",
+  "keszult": "1240–50-es évek",
+  "szerzo": "",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._24v.jpg",
+  "rola": false,
+  "rovid": "Csata, Morgan-biblia, 13. század",
+  "rovid_en": "Battle, Morgan Bible, 13th century"
+ },
+ "had_szurke": {
+  "kep": "43_morgan_10r",
+  "mit": "Morgan-biblia, 10r, csata",
+  "keszult": "1240–50-es évek",
+  "szerzo": "",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Maciejowski_Bible_-_Morgan_Library_%26_Museum_MS_M.638%2C_fol._10r.jpg",
+  "rola": false,
+  "rovid": "Morgan-biblia, 13. század",
+  "rovid_en": "Morgan Bible, 13th century"
+ },
+ "had_tatar": {
+  "kep": "03_tatarok_kepes",
+  "mit": "A tatárok bejövetele (Képes Krónika)",
+  "keszult": "1360 körül",
+  "szerzo": "Márk Kálti",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:K%C3%A9pes_kr%C3%B3nika_-_125.oldal_-_A_tat%C3%A1rok_els%C5%91_bej%C3%B6vetele.jpg",
+  "rola": false,
+  "rovid": "A tatárok bejövetele, Képes Krónika, 14. század",
+  "rovid_en": "The coming of the Tatars, Illuminated Chronicle, 14th century"
+ },
+ "had_kun": {
+  "kep": "87_kunok_radziwill",
+  "mit": "Kunok a felgyújtott Torcseszk előtt, Radziwiłł-krónika",
+  "keszult": "15. század",
+  "szerzo": "ismeretlen rusz kódexfestők",
+  "licenc": "Public domain",
+  "lap": "https://commons.wikimedia.org/wiki/File:Radzivill_chronicle_255.jpg",
+  "rola": false,
+  "mit_en": "Cumans at burning Torchesk, Radziwiłł Chronicle",
+  "rovid": "Kunok lóháton, Radziwiłł-krónika, 15. század",
+  "rovid_en": "Cumans on horseback, Radziwiłł Chronicle, 15th century"
  }
 }

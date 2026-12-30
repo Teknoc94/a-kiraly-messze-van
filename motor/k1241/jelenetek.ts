@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/** Döntések. Mindhárom válasznak ára van. A szövegek a felület nyelvi fájljában, a források: kutatas/tatar_esemenyek.md. A számok: JÁTÉKRAJZ. */
+/** Döntések. Minden válasznak ára van. A szövegek a felület nyelvi fájljában, a források: kutatas/tatar_esemenyek.md. A számok: JÁTÉKRAJZ. */
 import { clamp, makeUnits, newArmy } from '../engine/helpers';
 import type { GameState } from '../engine/types';
 import { BEL, FRIGYES, HAGO_KAPUK, KI, KIRALY, KOTONY, NEM_ADHATO, SZOMSZED, T, URAK, hatar } from './adat';
 import { csataDont, csataUtanDont, elfog, fut, urRng } from './harc';
 import { haboruVege } from './kor';
-import { ajanlatEsely, ajanlatTilt, adhatoTart, megallapodas, papaVan } from './kulhon';
+import { ajanlatEsely, ajanlatTilt, adhatoTart, engedFold, megallapodas, papaVan } from './kulhon';
 import { indul } from './lepes';
 import { birtok, db, eloSereg, fazis, hir, jobbPart, k, kedv, kiralyiHad, kovarak, kivalaszt, korona, otthona, szintje, tatarTav, tatarok, tett, vanTerv } from './szabaly';
 import type { JelenetId, K1241 } from './tipus';
@@ -28,7 +28,10 @@ function vadol(s: GameState, n: 0 | 1 | 2): void {
   else { titokKar(s); mind(s, 'titokRossz', -7); hir(s, { f: 'titokRossz', fontos: true }); }
 }
 type Valasz = (s: GameState, j: K1241['jelenetek'][number]) => void;
-export const VALASZOK: Record<JelenetId, [Valasz, Valasz, Valasz]> = {
+/** Melyik válaszok közül választhat a játékos? Ahol nincs felsorolva, mind közül. Amit itt kihagyunk, azt a motor továbbra is érti: a régi mentések és a gépi játszmák hivatkozhatnak rá. */
+export const KINALT: Partial<Record<JelenetId, readonly number[]>> = { kompok: [0, 1], pereg: [0, 1], margit: [0, 1], titok1: [0, 1], kunhos: [0, 2], halics: [0, 2], megteres: [0, 2], kunvissza: [0, 2], ugrin: [0, 1] };
+export const kinalt = (id: JelenetId): readonly number[] => KINALT[id] ?? VALASZOK[id].map((_, i) => i);
+export const VALASZOK: Record<JelenetId, [Valasz, Valasz, Valasz, Valasz?]> = {
   tanacs: [(s) => { hisz(s, 18); penz(s, -15); }, (s) => { hisz(s, 28); mind(s, 'parancs', -8); }, (s) => { mind(s, 'nyugalom', 6); hisz(s, -8); }],
   kunok: [(s) => { tett(s, KOTONY, 'orizet', -30, 'orizet'); mind(s, 'kunOrizet', 8); }, (s) => { tett(s, KOTONY, 'vedelem', 20, 'vedelem'); mind(s, 'kunVedelem', -7); }, (s) => { penz(s, -15); tett(s, KOTONY, 'szetoszt', -6, 'szetoszt'); mind(s, 'kunSzetoszt', 3); }],
   kijev: [(s) => { hisz(s, 25); }, (s) => { hisz(s, 40); penz(s, -10); }, (s) => { hisz(s, -5); penz(s, 10); }],
@@ -65,7 +68,7 @@ export const VALASZOK: Record<JelenetId, [Valasz, Valasz, Valasz]> = {
   ],
   // egy nagyúr megtagadja a hadba hívást
   megtagad: [
-    (s, j) => { const u = j.ki!, p = adhatoTart(s)[0]; tett(s, u, 'engedtel', 24, 'engedtel'); if (p !== undefined && korona(s).enyem > 6) { s.provinces[p]!.owner = u; hir(s, { f: 'adomany', p, ki: u }); } else penz(s, -20); indul(s, u, k(s).gyuleko); },
+    (s, j) => { const u = j.ki!, p = engedFold(s); tett(s, u, 'engedtel', 24, 'engedtel'); if (p !== null) { s.provinces[p]!.owner = u; hir(s, { f: 'adomany', p, ki: u }); } else penz(s, -20); indul(s, u, k(s).gyuleko); },
     (s, j) => { const u = j.ki!; if (urRng(s).chance(.5)) { k(s).urak[u]!.hisz = clamp(k(s).urak[u]!.hisz + 25, 0, 100); indul(s, u, k(s).gyuleko); tett(s, u, 'fenyeget', -8, 'fenyeget'); } else { tett(s, u, 'fenyeget', -16, 'fenyeget'); hir(s, { f: 'otthonMarad', ki: u, fontos: true }); } },
     (s, j) => { hir(s, { f: 'otthonMarad', ki: j.ki! }); },
   ],
@@ -82,6 +85,7 @@ export const VALASZOK: Record<JelenetId, [Valasz, Valasz, Valasz]> = {
     (s) => { penz(s, -20); for (const p of BEL) { const t = k(s).t[p]!; if (!jobbPart(p)) { const n = Math.round(t.otthon * .35); t.otthon -= n; t.rejtve += n; } } hir(s, { f: 'atjottek' }); },
     (s) => { for (const p of BEL) if (jobbPart(p)) k(s).t[p]!.elelem = Math.max(0, k(s).t[p]!.elelem - 1); for (const p of BEL) { const t = k(s).t[p]!; if (!jobbPart(p)) { const n = Math.round(t.otthon * .25); t.otthon -= n; t.rejtve += n; } } mind(s, 'befogad', -5); hir(s, { f: 'atjottek' }); },
     (s) => { mind(s, 'elzar', 3); for (const p of BEL) { const t = k(s).t[p]!; if (!jobbPart(p) && t.dult > 0) { const n = Math.round(t.otthon * .1); t.otthon -= n; t.elveszett += n; } } },
+    (s) => { const a = eloSereg(s, k(s).kiraly.sereg); if (a) a.units.push(...makeUnits('spears', 1)); for (const p of BEL) { const t = k(s).t[p]!; if (!jobbPart(p)) { const n = Math.round(t.otthon * .1); t.otthon -= n; t.rejtve += n; } } mind(s, 'befogad', -3); hir(s, { f: 'atjottek' }); },
   ],
   jeg: [
     (s) => { k(s).dunaOr = true; penz(s, -15); for (const p of BEL) if (jobbPart(p) && SZOMSZED[p]!.some((n) => !jobbPart(n))) { const t = k(s).t[p]!; t.orseg = Math.min(3, t.orseg + 1); } hir(s, { f: 'jegTorik' }); },
@@ -192,6 +196,7 @@ export const VALASZOK: Record<JelenetId, [Valasz, Valasz, Valasz]> = {
     (s) => { k(s).kul.csaszar.kedv += 25; k(s).kul.papa.kedv -= 22; mind(s, 'csHodolat', -6); },
     (s) => { k(s).kul.papa.kedv += 18; k(s).kul.csaszar.kedv -= 14; penz(s, 10); },
     (s) => { k(s).kul.papa.kedv -= 5; k(s).kul.csaszar.kedv -= 5; mind(s, 'nemTerdel', 5); },
+    (s) => { const e = urRng(s).chance(.5) ? 14 : -14; k(s).kul.papa.kedv += e; k(s).kul.csaszar.kedv += e; hir(s, { f: e > 0 ? 'ketIgenJo' : 'ketIgenRossz', fontos: true }); },
   ],
   kincstar: [
     (s) => { penz(s, 45); k(s).kul.papa.kedv -= 12; tett(s, KI.matyas!, 'beolvaszt', -16, 'beolvaszt'); },
@@ -223,7 +228,7 @@ export const VALASZOK: Record<JelenetId, [Valasz, Valasz, Valasz]> = {
     (s) => { penz(s, 30); mind(s, 'varosPenz', -2); }, (s) => { mind(s, 'varosNem', 6); penz(s, -5); },
   ],
   titok1: [(s) => { penz(s, -10); k(s).titok!.nyom = 2; }, (s) => { k(s).titok!.nyom = 1; }, (s) => { titokKar(s); delete k(s).titok; }],
-  titok2: [(s) => vadol(s, 0), (s) => vadol(s, 1), (s) => vadol(s, 2)],
+  titok2: [(s) => vadol(s, 0), (s) => vadol(s, 1), (s) => vadol(s, 2), (s) => titokKar(s)],
   // ---- a király esküje és a számonkérése
   eskud: [
     (s) => { k(s).esku = { mi: 0, kor: s.turn, alap: 0 }; tett(s, KOTONY, 'eskuKun', 18, 'eskuKun'); mind(s, 'eskuKunnak', -4); },
@@ -245,6 +250,7 @@ export const VALASZOK: Record<JelenetId, [Valasz, Valasz, Valasz]> = {
     (s) => { k(s).allas = 'roham'; tett(s, KI.ugrin!, 'haditanacs', 12, 'haditanacs'); tett(s, KI.kalman!, 'haditanacs', -6, 'haditanacs'); hisz(s, 4); },
     (s) => { k(s).allas = 'orseg'; tett(s, KI.kalman!, 'haditanacs', 8, 'haditanacs'); tett(s, KI.ugrin!, 'haditanacs', -8, 'haditanacs'); },
     (s) => { penz(s, -15); for (const p of BEL) if (jobbPart(p) && SZOMSZED[p]!.some((n) => hatar(p, n) === 'duna' && !jobbPart(n))) { const t = k(s).t[p]!; t.orseg = Math.min(3, t.orseg + 1); } tett(s, KI.matyas!, 'haditanacs', 8, 'haditanacs'); tett(s, KI.ugrin!, 'haditanacs', -14, 'haditanacs'); tett(s, KI.kalman!, 'haditanacs', -3, 'haditanacs'); },
+    (s) => { for (const p of BEL.filter((x) => !jobbPart(x) && !tatarok(s, x).length && k(s).t[x]!.szint > 0 && k(s).t[x]!.orseg < 3).sort((x, y) => k(s).t[y]!.szint - k(s).t[x]!.szint || x - y).slice(0, 5)) k(s).t[p]!.orseg++; tett(s, KI.ugrin!, 'haditanacs', -10, 'haditanacs'); tett(s, KI.kalman!, 'haditanacs', -6, 'haditanacs'); hisz(s, -8); },
   ],
   rusz: [
     (s, j) => { const q = k(s), o = q.horda.oszlopok.find((x) => x.hol === j.p) ?? q.horda.oszlopok[0]!, a = eloSereg(s, o.fo); hisz(s, 3); q.allas = 'orseg'; q.latja[j.p!] = s.turn + 1; if (urRng(s).chance(.75)) { if (a && a.units.length > 1) a.units.pop(); hir(s, { f: 'ruszIgaz', p: q.kiraly.hol, fontos: true }); } else { q.horda.kiralyTudas = { hol: q.kiraly.hol, kor: s.turn }; hir(s, { f: 'ruszHamis', fontos: true }); } },
@@ -318,7 +324,7 @@ export function ujJelenetek(s: GameState): void {
   if (s.turn >= 12 && fazis(s) === 'haboru' && q.kiraly.hol === T['Dalmácia–Horvátország'] && SZOMSZED[q.kiraly.hol]!.some((p) => tatarok(s, p).length)) be('sziget');
   if (fazis(s) === 'epit') {
     if (s.turn >= 17 && q.fogadalom) be('fogadalom'); if (s.turn >= 18 && q.rontas) be('rosszpenz');
-    if (s.turn === 15 && q.haboru && q.haboru.nep < 90) be('uthaza'); { const gy = q.haboru && ['megallitva', 'dunaTart', 'tiszaTart', 'karpatTart'].includes(q.haboru.kimenet); if (gy && s.turn === 15) be('gyoztesar'); if (gy && s.turn === 16 && q.urak[KOTONY]?.el && ['veled', 'vendeg'].includes(q.kunok)) be('kunhos'); } if (s.turn === 17) be('margit');
+    if (s.turn === 15 && q.haboru && q.haboru.nep < 90) be('uthaza'); { const gy = q.haboru && ['megallitva', 'dunaTart', 'tiszaTart', 'karpatTart', 'megmaradt'].includes(q.haboru.kimenet); if (gy && s.turn === 15) be('gyoztesar'); if (gy && s.turn === 16 && q.urak[KOTONY]?.el && ['veled', 'vendeg'].includes(q.kunok)) be('kunhos'); } if (s.turn === 17) be('margit');
     if (s.turn === 16) { be('hazater'); be('varurak'); } if (s.turn >= 18) be('halics'); if (s.turn === 19 && q.urak[FRIGYES]!.el) be('lajta'); if (s.turn === 20) { if (q.kunok !== 'veled' && q.kunok !== 'vendeg' && q.kunok !== 'kivul') be('kunvissza'); be('johannita'); }
     if (s.turn === 17 || s.turn === 19) for (const [o, u] of Object.entries(q.kul)) if (u.tartozol && q.jelenetek.length < 2) q.jelenetek.push({ id: 'igeret', orszag: o as keyof typeof q.kul });
   }

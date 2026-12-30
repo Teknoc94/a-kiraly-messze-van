@@ -15,11 +15,13 @@ export type TervId = 'felderitok' | 'ijaszok' | 'hagoorseg' | 'gyakorlat' | 'neh
 export interface Hullam { ut: { p: number; tart: boolean }[]; dult: number; pest: boolean; fok: 0 | 1 | 2 }
 export type EpitMi = 'sanc' | 'foldvar' | 'kovar' | 'hegyivar' | 'torony' | 'arok' | 'kut' | 'magtar';
 export type Kieg = 'torony' | 'arok' | 'kut' | 'magtar';
-export type OrszagId = 'ausztria' | 'cseh' | 'lengyel' | 'halics' | 'velence' | 'szerbia' | 'bulgaria' | 'bosznia' | 'papa' | 'csaszar';
-export type KerId = 'sereg' | 'lovagok' | 'szamszerij' | 'penz' | 'gabona' | 'menedek' | 'nepmenedek' | 'atvonulas' | 'nemtamad';
+export type OrszagId = 'ausztria' | 'cseh' | 'szilezia' | 'krakko' | 'mazovia' | 'halics' | 'velence' | 'szerbia' | 'bulgaria' | 'bosznia' | 'papa' | 'csaszar';
+export type KerId = 'sereg' | 'lovagok' | 'szamszerij' | 'penz' | 'gabona' | 'menedek' | 'nepmenedek' | 'atvonulas' | 'nemtamad' | 'feltart';
+/** A lovagrendek nem országok: a királyságban ülnek, és a hadba hívásra jönnek. */
+export type RendId = 'templomos' | 'johannita';
 export type AdId = 'penz' | 'zalog' | 'fold' | 'hazassag' | 'kereskedelem' | 'huberesku' | 'kesobb';
 export interface Ad { f: AdId; tart?: number }
-export type Kimenet = 'elfogva' | 'megallitva' | 'karpatTart' | 'tiszaTart' | 'dunaTart' | 'hodolt' | 'romokon' | 'szetesett';
+export type Kimenet = 'elfogva' | 'megallitva' | 'karpatTart' | 'tiszaTart' | 'dunaTart' | 'hodolt' | 'megmaradt' | 'romokon' | 'szetesett';
 
 /** Egy tartomány 1241-es tulajdonságai (a motor `Province` rekordja mellé). */
 export interface Tart {
@@ -80,10 +82,12 @@ export type LevelJegy = 'pecset' | 'kelt' | 'kez' | 'futar';
 /** Levél egy messzi seregről. `n`: amennyit állít; `gyanus`: ami nem stimmel rajta; `tudod`: kiderült már. */
 export interface Level { kor: number; p: number; sereg: number; ki: 'ispan' | 'apat' | 'biro'; n: number; hamis: boolean; gyanus: LevelJegy[]; tudod?: boolean }
 export interface Jel { f: FogasFajta | 'level' | 'jelentes' | 'kozel' | 'atkeles' | 'tiszaAt' | 'jeg'; hol: number; biztos: boolean }
-export interface Hir { f: string; p?: number; ki?: PlayerId; n?: number; m?: number; ok?: string; honnan?: number; oszlop?: OszlopId; orszag?: OrszagId; fontos?: boolean }
-export interface Vege { kimenet: Kimenet; nep: number; kelet: number; nyugat: number; varak: number; oszlopVeszt: Record<OszlopId, number>; nyomas: { mi: string; n: number }[]; epult: { kovar: number; elotte: number; nep: number; fok: 0 | 1 | 2 }; hullam?: Hullam }
+export interface Hir { f: string; p?: number; ki?: PlayerId; n?: number; m?: number; ok?: string; honnan?: number; oszlop?: OszlopId; orszag?: OrszagId; fontos?: boolean; /** Csatában: ennyien álltak ott a mieink és az övék, a csata előtt. */ mi?: number; ti?: number }
+export interface Vege { kimenet: Kimenet; nep: number; kelet: number; nyugat: number; varak: number; oszlopVeszt: Record<OszlopId, number>; nyomas: { mi: string; n: number }[]; epult: { kovar: number; elotte: number; nep: number; fok: 0 | 1 | 2 }; hullam?: Hullam; donto?: Donto[] }
+/** Mi döntötte el a háborút? A legfontosabb elöl. */
+export interface Donto { mi: 'fogoly' | 'hodolat' | 'oszlop' | 'fordult' | 'karpat' | 'tisza' | 'duna' | 'var' | 'atkelt' | 'sereg0' | 'varveszt' | 'nep'; n: number }
 /** Hogyan végződött a háború. A játék utána az újjáépítéssel folytatódik. */
-export interface Haboru { kimenet: Kimenet; kor: number; nep: number; kelet: number; nyugat: number; varak: number; oszlopVeszt: Record<OszlopId, number> }
+export interface Haboru { kimenet: Kimenet; kor: number; nep: number; kelet: number; nyugat: number; varak: number; oszlopVeszt: Record<OszlopId, number>; donto?: Donto[] }
 /** Egy döntésre váró csata a királyi sereggel. */
 export interface Csata { hol: number; honnan: number; tatarTamadt: boolean; oszlop: OszlopId; tatarok: number[]; fosereg: boolean; bek: boolean; csali: boolean; mult: number; hatral: 'valodi' | 'szinlelt'; terv: number[] }
 export interface Kul {
@@ -98,6 +102,8 @@ export interface Kul {
   menedek: boolean; bekes: boolean; atvonulas: boolean;
   /** Mit ígértél neki későbbre? */
   tartozol: boolean;
+  /** Vállalta, hogy a maga földjén feltartja Ordát. Egyszer lehet kérni. */
+  feltart?: boolean;
   naplo: { kor: number; f: string }[];
 }
 
@@ -130,6 +136,8 @@ export interface K1241 {
   /** Batu követe úton: ekkor jön a válasz. */
   kovetKor: number | null; adofizeto: boolean;
   kul: Record<OrszagId, Kul>;
+  /** Melyik lovagrendet hívtad, és melyik körben ér oda. */
+  rendek?: Partial<Record<RendId, number>>;
   /** Zálogba vagy végleg átadott tartományok. */
   atadva: { p: number; ki: OrszagId; vegleg: boolean }[];
   /** Külföldi segédhad a királyi seregben. */
@@ -165,6 +173,12 @@ export interface K1241 {
   dontesek: { kor: number; mi: string; p?: number; ki?: PlayerId; orszag?: OrszagId }[];
   /** Hol és mekkora elfogási veszélyt vállalt a király legutóbb? Ugyanezért nem szólnak megint. */
   vallalt?: { hol: number; e: number; zsold: boolean };
+  /** Ebben a körben elhasználta-e a sereg az ingyenes vonulást? (a kör száma) */
+  vonult?: number;
+  /** Több körös út célja: a sereg körönként magától megy tovább. */
+  utcel?: number | null;
+  /** Amit a táborban maradásért ígértél egy úrnak; `kor`: eddig vár a földre. */
+  igeretek?: { ur: PlayerId; kor: number; fold: number }[];
   /** Ebben a körben már elhangzott figyelmeztetések. */
   szolt: string[];
   hirek: Hir[];
@@ -184,11 +198,16 @@ export type Lepes =
   | { t: 'epit'; tart: number; mi: EpitMi; siet?: boolean }
   | { t: 'urEpit' | 'telepit' | 'orseg' | 'raktar' | 'kiurit' | 'feleget' | 'torlasz' | 'felderit'; tart: number }
   | { t: 'duna' } | { t: 'tisza' } | { t: 'karpat' } | { t: 'targyal' }
+  | { t: 'rend'; rend: RendId }
   | { t: 'ajanlat'; orszag: OrszagId; ker: KerId[]; ad: Ad[] }
   | { t: 'ado' } | { t: 'penzront' } | { t: 'cafol' } | { t: 'kunElkuld' }
   | { t: 'terv'; id: TervId }
   | { t: 'kinevez'; ur: PlayerId }
   | { t: 'mozog'; hova: number }
+  /** Több körös út: az első szakaszt most teszi meg, a többit körönként magától. */
+  | { t: 'utba'; hova: number } | { t: 'megall' }
+  /** Marasztalja a hazakészülő urat. */
+  | { t: 'maraszt'; ur: PlayerId; mivel: 'penz' | 'ajandek' | 'igeret' }
   | { t: 'kiralyMegy'; hova: number }
   | { t: 'urKuld'; ur: PlayerId; hova: number }
   | { t: 'allas'; allas: Allas }

@@ -3,24 +3,33 @@
 import VONAL from '../../../adatok/vonalak_1241.json';
 import kepAdat from '../../../adatok/kepek_1241.json';
 import type { GameState, PlayerId } from '../../../motor/engine/types';
-import { BEL, ELSO_KOR, EMBEREK, EPITES, FRIGYES, HABORU_VEGE, KIRALY, KOROK, KOTONY, SZOMSZED, TARTOMANYOK, TATAR } from '../../../motor/k1241/adat';
+import { BEL, ELSO_KOR, EMBEREK, EPITES, FRIGYES, HABORU_VEGE, HAGO_KAPUK, KIRALY, KOROK, KOTONY, SZOMSZED, TARTOMANYOK, TATAR } from '../../../motor/k1241/adat';
 import { csataEsely } from '../../../motor/k1241/harc';
-import { ORSZAGOK, ajanlatEsely, papaVan } from '../../../motor/k1241/kulhon';
+import { boleszlavVan, engedFold, ORSZAGOK, ajanlatEsely, papaVan } from '../../../motor/k1241/kulhon';
 import { keturEsely } from '../../../motor/k1241/jelenetek';
 import { JEGYEK, levelSzerint } from '../../../motor/k1241/level';
 import { ostromUtem } from '../../../motor/k1241/horda';
 import { applyAction } from '../../../motor/engine/actions';
-import { db, eloSereg, evszak, falEro, fazis, jeg, jobbPart, kovarak, k, kedv, kiralyiHad, latott, oszlopa, partos, tatarok, vanTerv, veszely } from '../../../motor/k1241/szabaly';
+import { db, eloSereg, evszak, falEro, fazis, jeg, karpatAll, kovarak, k, kedv, kiralyiHad, latott, oszlopa, partos, tatarok, vanTerv } from '../../../motor/k1241/szabaly';
 import type { Ad, EpitMi, Hir, K1241, Lepes, OrszagId } from '../../../motor/k1241/tipus';
 import { UT } from '../ut';
 import { nyelv, sz, szk, van, type Kulcs } from './szoveg';
 import type { TablaAdat } from './tabla';
 import type { Evszak } from './fenyek';
 
-export interface KepAdat { kep: string; mit: string; mit_en?: string; keszult: string; szerzo: string; licenc: string; lap: string; rola: boolean }
+export interface KepAdat { kep: string; mit: string; mit_en?: string; keszult: string; szerzo: string; licenc: string; lap: string; rola: boolean; rovid?: string; rovid_en?: string }
 export const KEPEK = kepAdat as Record<string, KepAdat>;
 export const arc = (id: string): string => UT(`arc/arc_${id}.webp`), jelkep = (id: string): string => UT(`arc/jel_${id}.webp`);
-export const tnev = (p: number): string => (nyelv() === 'hu' ? TARTOMANYOK[p]!.nev : TARTOMANYOK[p]!.en), unev = (u: PlayerId | string): string => szk(`n_${typeof u === 'string' ? u : EMBEREK[u]!.id}`);
+/** Ahol a motor munkaneve nem az, amit a játékosnak írunk. Szörény 1241-es helyzete vitatott: kutatas/orszagok_1241.md */
+const MASNEV: Record<string, [string, string]> = { 'Kun puszta': ['a tatár szállásai', 'the Tatar camps'], Ausztria: ['Osztrák Hercegség', 'Duchy of Austria'], Csehország: ['Cseh Királyság', 'Kingdom of Bohemia'], 'Kis-Lengyelország': ['Krakkó–Sandomir', 'Kraków–Sandomierz'], 'Szörényi bánság': ['Szörényi bánság (vitatott)', 'Banate of Severin (disputed)'] };
+export const tnev = (p: number): string => { const t = TARTOMANYOK[p]!, m = MASNEV[t.nev]; return nyelv() === 'hu' ? (m?.[0] ?? t.nev) : (m?.[1] ?? t.en); };
+/** Mondat elején, címként. */
+export const nagyBetu = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
+/** A hágó neve úgy, ahogy a táblája a térképen, mögötte a tartomány. */
+export const hagoNev = (p: number): string => (HAGO_KAPUK.includes(p) ? sz('hagoHely', { h: szk(`hg_${TARTOMANYOK[p]!.nev}`), p: tnev(p) }) : tnev(p));
+/** Az oszlop vezére, és ha vele együtt mások is lecsaphatnak, hányan. */
+export const oszlopNev = (o: { id: string }, tobben: number): string => (tobben ? sz('megOszlop', { o: unev(o.id), n: tobben }) : unev(o.id));
+export const unev = (u: PlayerId | string): string => szk(`n_${typeof u === 'string' ? u : EMBEREK[u]!.id}`);
 export const tiszt = (s: GameState, u: PlayerId): string => (k(s).nador === u ? sz('nadorjel') + (EMBEREK[u]!.id === 'denes' ? '' : `, ${szk(`t_${EMBEREK[u]!.id}`)}`) : EMBEREK[u]!.id === 'denes' ? sz('voltnador') : szk(`t_${EMBEREK[u]!.id}`));
 export const kedvSzo = (n: number): string => szk(`kedv${n <= -40 ? 0 : n < -8 ? 1 : n < 18 ? 2 : n < 50 ? 3 : 4}`), hiszSzo = (n: number): string => szk(`hisz${n < 35 ? 0 : n < 68 ? 1 : 2}`);
 export const elojel = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
@@ -36,10 +45,12 @@ export const ut_kep = (kulcs: string): string => UT(`arc/${kulcs}.webp`);
 export const cimer = (o: OrszagId | 'magyar'): string | null => (KEPEK[`cim_${o}`] ? `cim_${o}` : null);
 /** Ki uralkodik ott most? A halálesetek dátuma: kutatas/tatar_szereplok.md, cimerek_1241.md. */
 export function uralkodo(s: GameState, o: OrszagId): { nev: string; kep: string | null } {
-  const t = s.turn, v = o === 'papa' ? (!papaVan(s) ? '0' : t >= 16 ? '2' : '') : o === 'lengyel' ? (t >= 7 ? '2' : '') : o === 'bulgaria' ? (t >= 9 ? '2' : '') : o === 'szerbia' ? (t >= 16 ? '2' : '') : o === 'ausztria' ? (t >= 20 ? '2' : '') : '', kep = `ur_${o}${v}`; return { nev: szk(`ou_${o}${v}`), kep: KEPEK[kep] ? kep : null };
+  const t = s.turn, v = o === 'papa' ? (!papaVan(s) ? '0' : t >= 16 ? '2' : '') : o === 'szilezia' ? (t >= 7 ? '2' : '') : o === 'krakko' ? (!boleszlavVan(s) ? '0' : t >= 16 ? '2' : '') : o === 'bulgaria' ? (t >= 9 ? '2' : '') : o === 'szerbia' ? (t >= 16 ? '2' : '') : o === 'ausztria' ? (t >= 20 ? '2' : '') : '', kep = `ur_${o === 'krakko' ? o : `${o}${v}`}`; return { nev: szk(`ou_${o}${v}`), kep: KEPEK[kep] ? kep : null };
 }
 /** Melyik hatalomé ez a külső mező? */
-export const orszaga = (p: number): OrszagId | null => (TARTOMANYOK[p]!.nev === 'Szilézia' ? 'lengyel' : (ORSZAGOK.find((o) => o.tart === TARTOMANYOK[p]!.nev)?.id ?? null));
+export const orszaga = (p: number): OrszagId | null => ORSZAGOK.find((o) => o.tart === TARTOMANYOK[p]!.nev)?.id ?? null;
+/** A viszony szava. Bosznia bánja papíron a korona embere volt, a gyakorlatban nem. */
+export const viszKulcs = (s: GameState, o: OrszagId): string => { const v = k(s).kul[o].viszony; return o === 'bosznia' && v === 'semleges' ? 'huberes' : v; };
 export const orszagNev = (o: OrszagId): string => szk(`or_${o}`);
 /** "zálog: Győr–Moson" */
 export const adSzo = (a: Ad): string => `${szk(`ad_${a.f}`)}${a.tart === undefined ? '' : `: ${tnev(a.tart)}`}`;
@@ -47,8 +58,9 @@ export const adSzo = (a: Ad): string => `${szk(`ad_${a.f}`)}${a.tart === undefin
 export function jelenetPar(s: GameState, j: K1241['jelenetek'][number]): Record<string, string | number> {
   const r: Record<string, string | number> = { p: j.p === undefined ? '' : tnev(j.p), ki: j.ki === undefined ? '' : unev(j.ki), orszag: j.orszag ? orszagNev(j.orszag) : '', mi: '', e: '', n: '' };
   if (j.id === 'keres') r.mi = j.n === 0 && j.p !== undefined ? tnev(j.p) : nyelv() === 'hu' ? '15 márka' : '15 marks'; if (j.id === 'csata1' || j.id === 'csata2') r.e = sz('csataE', { n: Math.round(csataEsely(s) * 100) });
+  if (j.id === 'megtagad') { const p = engedFold(s); r.mi = p === null ? (nyelv() === 'hu' ? '20 márka' : '20 marks') : sz('tieLesz', { p: tnev(p) }); }
   if (j.id === 'ketur') r.e = Math.round(keturEsely(s) * 100); if (j.id === 'eskuter' && k(s).esku) r.mi = szk(`eskuMi${k(s).esku!.mi}`, { n: Math.max(0, kovarak(s) - k(s).esku!.alap) });
-  const t = k(s).titok; if (t && j.id === 'titok1') { r.mi = szk(`ti_mi${t.mi}`); r.kar = szk(`ti_kar${t.mi}`); } if (t && j.id === 'titok2') { for (const x of ['a', 'b', 'c'] as const) r[x] = szk(`ti_${x}${t.mi}`); r.nyom = [1, 2].slice(0, t.nyom).map((i) => szk(`ti_n${(t.ki + i) % 3}`)).join(' '); }
+  const t = k(s).titok; if (t && j.id === 'titok1') { r.mi = szk(`ti_mi${t.mi}`); r.kar = szk(`ti_kar${t.mi}`); } if (t && j.id === 'titok2') { r.kar = szk(`ti_kar${t.mi}`); for (const x of ['a', 'b', 'c'] as const) r[x] = szk(`ti_${x}${t.mi}`); r.nyom = [1, 2].slice(0, t.nyom).map((i) => szk(`ti_n${(t.ki + i) % 3}`)).join(' '); }
   if (j.id === 'ellenajanlat' && j.orszag) { r.mi = j.ad ? adSzo(j.ad) : ''; const v = k(s).kul[j.orszag].kovet; if (v) r.n = Math.round(ajanlatEsely(s, j.orszag, v.ker, v.ad).esely * 80); } return r;
 }
 /** A lépés után mennyi lenne? Másolaton próbálja ki. */
@@ -74,16 +86,14 @@ export function babuk(s: GameState, hol?: Record<number, number>): Babu[] {
 export function menekulok(s: GameState): [number, number][] {
   if (fazis(s) !== 'haboru') return []; return BEL.filter((p) => tatarok(s, p).length && k(s).t[p]!.otthon > 8).flatMap((p): [number, number][] => { const l = SZOMSZED[p]!.filter((n) => TARTOMANYOK[n]!.bel && !tatarok(s, n).length && k(s).t[n]!.dult < 2).sort((a, b) => TARTOMANYOK[a]!.lon - TARTOMANYOK[b]!.lon); return l[0] === undefined ? [] : [[p, l[0]]]; }).slice(0, 6);
 }
-/** Ugyanaz a jelenet egymás után más képet kap. */
-export const jelenetKep = (id: string, kor: number): string => (kor % 2 && KEPEK[`jel_${id}2`] && !id.startsWith('csata') ? `${id}2` : id);
 /** Milyen évszak van a tájon? A körök valódi idejéből (szoveg.ts, k-5…k20). */
 export const tajEvszak = (kor: number): Evszak => (kor < 1 ? (kor === 0 ? 'nyar' : kor % 2 ? 'tavasz' : 'osz') : [1, 10].includes(kor) ? 'osz' : [2, 3, 11, 12, 13].includes(kor) ? 'tel' : [8, 9, 15].includes(kor) || kor >= 18 ? 'nyar' : 'tavasz');
 /** I. készülés, II. háború, III. újjáépítés. */
 export const felvonas = (s: GameState): 1 | 2 | 3 => (fazis(s) === 'keszul' ? 1 : fazis(s) === 'haboru' ? 2 : 3);
-export function tablaAdat(s: GameState, kij: number | null, celok: number[], diplo = false): TablaAdat {
+export function tablaAdat(s: GameState, kij: number | null, celok: number[], diplo = false, jelek?: Map<number, number>): TablaAdat {
   const q = k(s), i = Math.min(KOROK.length, s.turn) - 1, hideg = [.05, .75, .55, .5, .4, .25, .12, 0, 0, .1, .7, .9, .85, .4][i] ?? 0, tel = [0, .8, .3, .16, .08, 0, 0, 0, 0, 0, .65, 1, .9, .3][i] ?? 0;
   return {
-    mezok: TARTOMANYOK.map((t, p) => { const o = t.bel ? null : orszaga(p), oi = o ? ORSZAGOK.findIndex((x) => x.id === o) : -1, v = o ? q.kul[o].viszony : null; return { orszag: t.bel ? 0 : oi >= 0 ? oi + 1 : 20 + p, hatalom: oi >= 0, szin: diplo && !t.bel ? (v === 'szovetseg' ? '#4f9a63' : v === 'ellenseg' ? '#b03a2c' : '#8b8676') : oi >= 0 ? ORSZAGOK[oi]!.szin : t.bel ? (EMBEREK[s.provinces[p]!.owner]?.szin ?? '#777777') : t.birtokos ? '#6f6f69' : '#59564d', bel: t.bel, jel: celok.includes(p) ? 1 : kij === p ? 2 : 0, dult: q.t[p]!.dult, sotet: !t.bel && (t.nev === 'Kun puszta' || (t.nev === 'Kunország' && s.turn >= -2) || (t.nev === 'Kijev' && s.turn >= (q.kezdet ? 2 : 1))) }; }),
+    mezok: TARTOMANYOK.map((t, p) => { const o = t.bel ? null : orszaga(p), oi = o ? ORSZAGOK.findIndex((x) => x.id === o) : -1, v = o ? q.kul[o].viszony : null; return { orszag: t.bel ? 0 : oi >= 0 ? oi + 1 : 20 + p, hatalom: oi >= 0, szin: diplo && !t.bel ? (v === 'szovetseg' ? '#4f9a63' : v === 'ellenseg' ? '#b03a2c' : '#8b8676') : oi >= 0 ? ORSZAGOK[oi]!.szin : t.bel ? (EMBEREK[s.provinces[p]!.owner]?.szin ?? '#777777') : t.birtokos ? '#6f6f69' : '#59564d', bel: t.bel, jel: (jelek?.get(p) ?? (celok.includes(p) ? 1 : kij === p ? 2 : 0)) as TablaAdat['mezok'][number]['jel'], dult: q.t[p]!.dult, sotet: !t.bel && (t.nev === 'Kun puszta' || (t.nev === 'Kunország' && s.turn >= -2) || (t.nev === 'Kijev' && s.turn >= (q.kezdet ? 2 : 1))) }; }),
     diplo, tel, hideg, jeg: jeg(s), evszak: tajEvszak(s.turn), felvonas: felvonas(s), halad: Math.min(1, Math.max(0, (s.turn - HABORU_VEGE) / Math.max(1, KOROK.length - HABORU_VEGE))), ho: tel > .6 ? .4 + tel * .6 : tel > .25 ? .16 : 0, nep: TARTOMANYOK.map((_, p) => q.t[p]!.otthon), fust: TARTOMANYOK.flatMap((t, p): [number, number, number][] => (q.t[p]!.dult > 0 ? [[t.lon, t.lat, q.t[p]!.dult]] : [])),
     or: [...(q.dunaOr ? VONAL.duna.filter((_, i) => i % 2 === 0).map(([l, b, p]) => [l!, b!, q.dunaRes && p === q.dunaHol] as [number, number, boolean]) : []), ...(q.tiszaOr && !q.tiszaAt ? VONAL.tisza.filter((_, i) => i % 2 === 0).map(([l, b, p]) => [l!, b!, q.tiszaRes && p === q.tiszaHol] as [number, number, boolean]) : []), ...(q.karpatOr ? VONAL.hago.flatMap(([l, b, p]) => (q.t[p!]!.torlasz > 0 ? [[l!, b!, false], [l! + .07, b! + .03, false], [l! - .07, b! - .03, false]] as [number, number, boolean][] : [])) : [])],
     tuz: Object.values(s.armies).filter((a) => a.owner === TATAR && a.units.length && (latott(s, a) || !TARTOMANYOK[a.province]!.bel)).map((a) => [TARTOMANYOK[a.province]!.lon, TARTOMANYOK[a.province]!.lat]),
@@ -95,7 +105,7 @@ export const futAKiraly = (s: GameState): boolean => fazis(s) === 'haboru' && k(
 export const gyaszCsend = (s: GameState): boolean => !k(s).vege && !k(s).csata && !k(s).jelenetek[0]?.id.startsWith('csata') && k(s).hirek.some((h) => h.f === 'csataVeszt');
 /** Milyen zene illik ide? */
 export function hangulat(s: GameState): 'beke' | 'kozeleg' | 'betores' | 'ostrom' | 'gyozelem' | 'gyasz' {
-  const q = k(s); if (q.vege) return ['megallitva', 'dunaTart', 'tiszaTart', 'karpatTart'].includes(q.vege.kimenet) ? 'gyozelem' : 'gyasz'; if (fazis(s) !== 'haboru') return 'beke';
+  const q = k(s); if (q.vege) return ['megallitva', 'dunaTart', 'tiszaTart', 'karpatTart', 'megmaradt'].includes(q.vege.kimenet) ? 'gyozelem' : 'gyasz'; if (fazis(s) !== 'haboru') return 'beke';
   if (q.hirek.some((h) => ['csataVeszt', 'elesett'].includes(h.f))) return 'gyasz'; if (BEL.some((p) => q.t[p]!.ostrom > 0 && tatarok(s, p).length)) return 'ostrom'; return BEL.some((p) => tatarok(s, p).length) ? 'betores' : 'kozeleg';
 }
 /** Mit hallani a király körül? */
@@ -118,16 +128,21 @@ export function tatarHirek(s: GameState): TatarHir[] {
   if (t >= 1 && fazis(s) !== 'epit') for (const a of Object.values(s.armies)) { if (a.owner !== TATAR || !a.units.length) continue; const v = latott(s, a), o = oszlopa(s, a.id), x = TARTOMANYOK[a.province]!; if (!v || !o) continue; const nev = `${unev(o.id)}: ${tnev(a.province)}`, van = r.find((h) => h.nev === nev); if (van) van.n = van.n == null || v.n == null ? null : van.n + v.n; else r.push({ id: `a${a.id}`, l: x.lon, b: x.lat, kor: t, nev, n: v.n }); }
   return r;
 }
-export function celSzoveg(s: GameState): string {
-  const q = k(s); if (s.turn < 1) { const d = tamadas(s) as { a: number; b: number }; return sz('c_elo', d); } if (q.dunaRes) return sz('c_duna', { p: tnev(q.jelek.find((j) => j.f === 'atkeles')?.hol ?? 0) }); if (q.nador === null) return sz('c_nador'); if (q.hamisLevel) return sz('c_level'); if (fazis(s) === 'epit') return sz('c_epit'); if (q.tiszaRes) return sz('c_tiszaR', { p: tnev(q.tiszaHol) }); if (s.turn <= 2) return sz('c_keszul'); if (s.turn >= 13) return sz('c_vege');
-  if (jeg(s)) return sz('c_jeg'); if (s.turn >= 8 && veszely(s) < 1) return sz('c_nyar');
-  if (q.kiraly.sereg === null || db(kiralyiHad(s)) < 3) return jobbPart(q.kiraly.hol) ? sz('c_mentsd') : sz('c_menekul'); return veszely(s) >= 1 ? sz('c_harc') : sz('c_mentsd');
-}
-export function hirSzoveg(h: Hir): string {
+export { most, celSzoveg } from './most';
+const CELOK = new Set(['kiraly', 'sereg', 'elelem', 'gyenge', 'egyesul', 'pihen']);
+/** Egy hír szövege. Hogy mire készül a tatár, azt csak akkor írjuk ki, ha a szomszédodban áll: máskor úgysem tudnál mit kezdeni vele. */
+export function hirSzoveg(h: Hir, s?: GameState): string {
   const o = h.oszlop ? unev(h.oszlop) : '', kulcs = h.f === 'fo' && h.ok === 'pihen' ? 'f_foPihen' : `f_${h.f}`;
-  return szk(kulcs, { p: h.p === undefined ? '' : tnev(h.p), ki: h.ki === undefined ? '' : unev(h.ki), n: h.n ?? 0, m: h.m ?? 0, o, orszag: h.orszag ? orszagNev(h.orszag) : '', ok: h.ok && van(`o_${h.ok}`) ? szk(`o_${h.ok}`) : '' }).trim();
+  return szk(kulcs, { p: h.p === undefined ? '' : tnev(h.p), ki: h.ki === undefined ? '' : unev(h.ki), n: h.n ?? 0, m: h.m ?? 0, o, orszag: h.orszag ? orszagNev(h.orszag) : '', ok: h.ok && CELOK.has(h.ok) ? (s && h.p !== undefined && SZOMSZED[k(s).kiraly.hol]!.includes(h.p) ? szk(`o_${h.ok}`) : '') : h.ok && van(h.ok) ? szk(h.ok) : '' }).trim();
 }
 /** Hányadik kör ez, és hány van összesen? A hosszú hadjárat hat körrel korábban indul. */
 export const korSzam = (s: GameState): { n: number; m: number } => { const e = k(s).kezdet ? 1 - ELSO_KOR : 0; return { n: Math.min(KOROK.length, s.turn) + e, m: KOROK.length + e }; };
+/** A motor körszáma úgy, ahogy a fejlécben látszik. Minden kiírt kör ezen megy át. */
+export const korKi = (s: GameState, kor: number): number => Math.min(KOROK.length, kor) + (k(s).kezdet ? 1 - ELSO_KOR : 0);
+/** Egy sorban: melyik vonalat őrzik most, és hol a baj. */
+export function vonalSzo(s: GameState): string {
+  const q = k(s); if (q.dunaRes || q.tiszaRes) return sz('all_res', { p: tnev(q.dunaRes ? q.dunaHol : q.tiszaHol) }); const kar = karpatAll(s), jo = [kar === 'tart' && sz('l_karpat'), q.tiszaOr && !q.tiszaAt && sz('l_tisza'), q.dunaOr && !q.atkelt && sz('l_duna')].filter(Boolean), at = [kar === 'attort' && sz('l_karpat'), q.tiszaOr && q.tiszaAt && sz('l_tisza'), q.dunaOr && q.atkelt && sz('l_duna')].filter(Boolean);
+  return [jo.length ? `${jo.join(', ')}: ${sz('all_tart')}` : '', at.length ? `${at.join(', ')}: ${sz('all_attort')}` : ''].filter(Boolean).join(' · ') || sz('all_nincs');
+}
 export const evszakKulcs = (s: GameState, kor = s.turn): Kulcs => `k${Math.min(KOROK.length, kor)}` as Kulcs;
 export { fazis, kovarak, BEL, KIRALY, db, evszak, k, kedv, tatarok };

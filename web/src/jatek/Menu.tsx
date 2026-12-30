@@ -3,7 +3,8 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { GameState } from '../../../motor/engine/types';
 import type { Nehezseg } from '../../../motor/k1241/tipus';
-import { evszakKulcs, korSzam } from './nezet';
+import { evszakKulcs, jelkep, korSzam } from './nezet';
+import { kepRovid } from './Lapok';
 import { kovetkezoSzam, mostSzol, zeneFigyel } from './zene';
 import { sz, szk, type Nyelv, nyelv } from './szoveg';
 
@@ -21,7 +22,7 @@ export function Fomenu({ uj, bevezeto, auto, kezi, folytat, betolt, nyit, nyelvr
     {auto && <button type="button" className="piros" data-g="folytat" onClick={folytat}><b>{sz('folytat')}</b><small>{mentesSzo(auto)}</small></button>}
     <button type="button" className={auto ? '' : 'piros'} data-g="uj" onClick={uj}><b>{sz('ujJatek')}</b></button>
     {kezi && <button type="button" data-g="betolt" onClick={betolt}><b>{sz('betolt')}</b><small>{mentesSzo(kezi)}</small></button>}
-    <button type="button" data-g="bevezeto" onClick={bevezeto}><b>{sz('bevezetoMenu')}</b></button><button type="button" data-g="sugo" onClick={() => nyit('sugo')}><b>{sz('sugo')}</b></button><button type="button" data-g="beall" onClick={() => nyit('beall')}><b>{sz('beall')}</b></button><button type="button" data-g="tenyek" onClick={() => nyit('tenyek')}><b>{sz('tenyek')}</b></button></nav><p className="halk">{sz('nyers')}</p></main><button type="button" className="nyelvgomb" data-g="nyelv" lang={nyelv() === 'hu' ? 'en' : 'hu'} onClick={nyelvre}><Zaszlo ny={nyelv() === 'hu' ? 'en' : 'hu'} /><span><b>{sz('masnyelv')}</b><small>{sz('masnyelvT')}</small></span></button></>;
+    <button type="button" data-g="bevezeto" onClick={bevezeto}><b>{sz('bevezetoMenu')}</b></button><button type="button" data-g="sugo" onClick={() => nyit('sugo')}><b>{sz('sugo')}</b></button><button type="button" data-g="beall" onClick={() => nyit('beall')}><b>{sz('beall')}</b></button><button type="button" data-g="tenyek" onClick={() => nyit('tenyek')}><b>{sz('tenyek')}</b></button></nav><p className="halk">{sz('nyers')}</p><figure className="cimkep"><img src={jelkep('vegbela')} alt="" /><figcaption>{kepRovid('jel_vegbela')}</figcaption></figure></main><button type="button" className="nyelvgomb" data-g="nyelv" lang={nyelv() === 'hu' ? 'en' : 'hu'} onClick={nyelvre}><Zaszlo ny={nyelv() === 'hu' ? 'en' : 'hu'} /><span><b>{sz('masnyelv')}</b><small>{sz('masnyelvT')}</small></span></button></>;
 }
 export function UjJatek({ b, setB, van, indul, bezar }: { b: Beall; setB: (b: Beall) => void; van: boolean; indul: () => void; bezar: () => void }) {
   return <Lap cim={sz('ujJatek')} nev="uj" bezar={bezar}><div className="nehezsegek" role="radiogroup" aria-label={sz('nehezseg')}>{NEHEZSEGEK.map((n) => <button key={n} type="button" role="radio" aria-checked={b.nehezseg === n} data-neh={n} className={`valasz${b.nehezseg === n ? ' kij' : ''}`} onClick={() => setB({ ...b, nehezseg: n })}><b>{szk(`neh_${n}`)}</b><small>{szk(`nehT_${n}`)}</small></button>)}</div>

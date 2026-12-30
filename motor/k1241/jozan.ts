@@ -5,6 +5,7 @@
  */
 import type { GameState, PlayerId } from '../engine/types';
 import { BEL, EPITES, KI, KIRALY, KOTONY, SZOMSZED, URAK, hatar, SZAM } from './adat';
+import { varhatoPenz } from './kor';
 import { kiterEsely, penzAr, tilt } from './lepes';
 import { birtok, db, elfogEsely, eloSereg, epitMunka, esely, evszak, fazis, feltetel, jarhat, k, kapu, kedv, keszKor, kiralyiHad, korona, latott, oszlopa, tatarok, vedok, veszely, rontasHoz } from './szabaly';
 import type { Lepes } from './tipus';
@@ -59,7 +60,8 @@ export function jozan(s: GameState, l: Lepes): Szo[] {
     case 'korVege': {
       const v = veszely(s), e = elfogEsely(s);
       if (v >= 2 && e > 0) r.push({ fok: q.vallalt && q.vallalt.e > 0 && e <= q.vallalt.e + .1 ? 1 : 2, id: 'elfoghatnak', ki: 'maria', n: Math.round(e * 100), p: q.kiraly.hol });
-      const zsold = n; if (!evszak(s) && s.players[KIRALY]!.gold < zsold - 4) r.push({ fok: q.vallalt?.zsold ? 1 : 2, id: 'nincsZsold', ki: 'tarnok', n: s.players[KIRALY]!.gold, m: zsold });
+      const zsold = n; // a befolyó pénzt is nézi: ne ijesztgessen, ha a zsold kijön belőle
+      if (!evszak(s) && s.players[KIRALY]!.gold < zsold - 4 && s.players[KIRALY]!.gold + varhatoPenz(s) < 5) r.push({ fok: q.vallalt?.zsold ? 1 : 2, id: 'nincsZsold', ki: 'tarnok', n: s.players[KIRALY]!.gold, m: zsold });
       if (q.tiszaRes) r.push({ fok: 2, id: 'tiszaRes', ki: szolo(s, nador), p: q.tiszaHol });
       if (q.dunaRes) r.push({ fok: 2, id: 'dunaRes', ki: szolo(s, KI.matyas!, KI.kalman!), p: q.jelek.find((j) => j.f === 'atkeles')!.hol });
       if (q.lepes > 0) r.push({ fok: 1, id: 'vanLepes', n: q.lepes });

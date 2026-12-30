@@ -13,6 +13,12 @@ export function meghal(s: GameState, ki: PlayerId, hol: number): void {
   const q = k(s), u = q.urak[ki]; if (!u || !u.el) return; u.el = false; s.players[ki]!.alive = false;
   hir(s, { f: 'elesett', ki, p: hol, fontos: true }); terjed(s, ki, -10, 'halal');
   if (q.nador === ki) { q.nador = null; hir(s, { f: 'nincsNador', fontos: true }); }
+  hadaOszlik(s, ki);
+}
+/** Az elesett úr hada: aki a királynál áll, ott marad az ő zászlaja alatt, a többi szétszéled. */
+export function hadaOszlik(s: GameState, ki: PlayerId): void {
+  const q = k(s), kir = eloSereg(s, q.kiraly.sereg); for (const a of Object.values(s.armies)) { if (a.owner !== ki) continue; if (kir && a.province === kir.province && q.urak[ki]?.sereg === a.id) kir.units.push(...a.units); removeArmy(s, a.id); }
+  const u = q.urak[ki]; if (u) { u.sereg = null; u.cel = null; }
 }
 /** Hányan vesznek oda az üldözésben. */
 export function uldozes(s: GameState, had: Army[], arany: number): number {
@@ -31,25 +37,27 @@ export function futasOpciok(s: GameState, hol: number, bekeritve: boolean): Futa
   return [{ kockazat: r(bekeritve ? .16 : .07, a), veszt: bekeritve ? .7 : .45, hova: a }, { kockazat: r(.11, b), veszt: .5, hova: b }, { kockazat: r(bekeritve ? .26 : .18, a), veszt: .25, hova: a }];
 }
 export interface CsataInfo { hol: number; tatarTamadt: boolean; oszlop: OszlopId; fosereg: boolean; bekerites: boolean; honnan: number }
+const letszam = (o: BattleReport['attacker']): number => o.units.reduce((n, u) => n + u.count, 0);
 /** Mindkét irányú csata utóélete. Igazat ad vissza, ha a tatár nyert. */
 export function csataUtan(s: GameState, j: BattleReport, tatar: Army[], mieink: Army[], i: CsataInfo): boolean {
   const q = k(s), rng = urRng(s), nyert = (j.winner === 'attacker') === i.tatarTamadt, veszt = (i.tatarTamadt ? j.defender : j.attacker).units.reduce((n, u) => n + u.lost, 0), tVeszt = (i.tatarTamadt ? j.attacker : j.defender).units.reduce((n, u) => n + u.lost, 0);
-  hir(s, { f: nyert ? 'csataVeszt' : 'csataNyer', p: i.hol, n: veszt, m: tVeszt, oszlop: i.oszlop, honnan: i.honnan, fontos: true });
+  // akik csak farkasszemet néztek, azok nem csatáztak: se dicsőség, se gyász
+  const volt = veszt + tVeszt > 0; hir(s, volt ? { f: nyert ? 'csataVeszt' : 'csataNyer', p: i.hol, n: veszt, m: tVeszt, mi: letszam(i.tatarTamadt ? j.defender : j.attacker), ti: letszam(i.tatarTamadt ? j.attacker : j.defender), oszlop: i.oszlop, honnan: i.honnan, fontos: true } : { f: 'nemCsaptak', p: i.hol, oszlop: i.oszlop, honnan: i.honnan });
   if (tVeszt) q.nyomas.veszteseg = (q.nyomas.veszteseg ?? 0) + tVeszt;
-  const o = q.horda.oszlopok.find((x) => x.id === i.oszlop)!, kiralyOtt = mieink.some((a) => a.id === q.kiraly.sereg || (a.province === q.kiraly.hol && q.kiraly.hol === i.hol));
+  const o = q.horda.oszlopok.find((x) => x.id === i.oszlop)!, kiralyOtt = mieink.some((a) => a.id === q.kiraly.sereg) || q.kiraly.hol === i.hol;
   for (const a of [...tatar, ...mieink]) if (!a.units.length) removeArmy(s, a.id);
   if (nyert) {
     // az elesett urak: aki sok embert veszít, az maga is veszélyben van
-    for (const a of mieink) { const u = q.urak[a.owner]; if (!u) continue; const resz = 1 - a.units.length / Math.max(1, a.units.length + veszt / mieink.length); if (rng.chance(.12 + resz * .45)) meghal(s, a.owner, i.hol); }
+    for (const a of mieink) { const u = q.urak[a.owner]; if (!u || !volt) continue; const resz = 1 - a.units.length / Math.max(1, a.units.length + veszt / mieink.length); if (rng.chance(.12 + resz * .45)) meghal(s, a.owner, i.hol); }
     if (kiralyOtt && i.fosereg) { q.jelenetek.unshift({ id: 'futas', p: i.hol, n: i.bekerites ? 1 : 0 }); if (q.pecset && rng.chance(.65)) { q.pecset = false; } }
     else for (const a of mieink) if (s.armies[a.id]) { uldozes(s, [a], .35); if (s.armies[a.id] && a.province === i.hol) { const h = kiut(s, i.hol); if (h === null) removeArmy(s, a.id); else { a.province = h; if (q.kiraly.sereg === a.id) q.kiraly.hol = h; } } }
-    for (const x of Object.keys(q.urak)) tett(s, +x, 'vereseg', -6);
+    if (volt) for (const x of Object.keys(q.urak)) tett(s, +x, 'vereseg', -6);
   } else {
     o.megtorpan = i.fosereg ? 1 : 0; const el = tatar.filter((a) => s.armies[a.id]); if (i.fosereg) uldozes(s, el, .3);
     // a megvert oszlop odahátrál, ahonnan jött
     for (const a of el) if (s.armies[a.id] && a.province === i.hol && i.tatarTamadt) a.province = i.honnan;
     if (!i.tatarTamadt) for (const a of el) if (s.armies[a.id]) { const h = SZOMSZED[i.hol]!.filter((n) => jarhat(i.hol, n) && n !== i.honnan && !itt(s, n).some((x) => x.owner !== TATAR)); if (h.length) a.province = rng.pick(h); }
-    for (const x of Object.keys(q.urak)) { tett(s, +x, 'gyozelem', i.fosereg ? 14 : 5); q.urak[+x]!.hisz = 100; }
+    if (volt) for (const x of Object.keys(q.urak)) { tett(s, +x, 'gyozelem', i.fosereg ? 14 : 5); q.urak[+x]!.hisz = 100; }
   }
   const f = s.armies[o.fo]; if (f) o.hol = f.province;
   if (!eloSereg(s, q.kiraly.sereg)) q.kiraly.sereg = null;
@@ -77,7 +85,7 @@ export function csataNyit(s: GameState, c: Omit<Csata, 'mult' | 'hatral' | 'terv
   hir(s, { f: c.tatarTamadt ? 'szembenAll' : 'felall', p: c.hol, honnan: c.honnan, oszlop: c.oszlop, fontos: true });
 }
 /** Kik állnak most szemben? Ha az egyik fél közben eltűnt, nincs csata. */
-export function csataFelek(s: GameState): { mieink: Army[]; tatar: Army[] } { const q = k(s), c = q.csata!; return { mieink: kiralyiHad(s), tatar: c.tatarok.flatMap((i) => (s.armies[i]?.units.length ? [s.armies[i]!] : [])) }; }
+export function csataFelek(s: GameState): { mieink: Army[]; tatar: Army[] } { const q = k(s), c = q.csata!; return { mieink: q.kiraly.hol === (c.tatarTamadt ? c.hol : c.honnan) ? kiralyiHad(s) : [], tatar: c.tatarok.flatMap((i) => (s.armies[i]?.units.length ? [s.armies[i]!] : [])) }; }
 const csataFeltetel = (s: GameState) => { const c = k(s).csata!, f = feltetel(s, c.tatarTamadt, c.honnan, c.hol, { kiralyi: true, batu: c.oszlop === 'batu' && c.fosereg, bekerites: c.bek, csali: c.csali }); (c.tatarTamadt ? f.ved : f.tam).push({ label: 'k.terv', mult: c.mult }); return f; };
 /** A te esélyed most, a döntéseiddel együtt. Ami rejtett (színlelt-e a futás), azt nem árulja el. */
 export function csataEsely(s: GameState): number { const q = k(s), c = q.csata; if (!c) return 0; const { mieink, tatar } = csataFelek(s); if (!mieink.length || !tatar.length) return 0; const e = c.tatarTamadt ? esely(s, tatar, mieink, c.hol, csataFeltetel(s), 100).esely : esely(s, mieink, tatar, c.hol, csataFeltetel(s), 100).esely; return Math.min(.95, Math.max(.03, c.tatarTamadt ? 1 - e : e)); }

@@ -1,0 +1,169 @@
+/* A felület egy kódex lapja: valódi pergamen (scripts/pergamen.py), tintabarna szöveg, vonal és üres hely elválasztónak.
+   Piros csak ellenség és veszély, kék a király, arany csak pénz és korona. Keret csak azon van, ami tárgy. */
+@font-face{font-family:Junicode;src:url('../betu/junicode-latin.woff2') format('woff2');font-weight:400 700;unicode-range:U+0020-0024,U+0026-002A,U+002C,U+002E-002F,U+003A-02BA,U+2000-206F;font-display:swap}
+/* „Lap”: a betűk Alegreya, a számok és előjelek Alegreya Sans, egyforma széles számjegyekkel */
+@font-face{font-family:Lap;font-weight:400;src:url('@fontsource/alegreya/files/alegreya-latin-400-normal.woff2') format('woff2');unicode-range:U+0020-0024,U+0026-002A,U+002C,U+002E-002F,U+003A-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Lap;font-weight:400;src:url('@fontsource/alegreya/files/alegreya-latin-ext-400-normal.woff2') format('woff2');unicode-range:U+0100-02BA;font-display:swap}
+@font-face{font-family:Lap;font-weight:600 700;src:url('@fontsource/alegreya/files/alegreya-latin-700-normal.woff2') format('woff2');unicode-range:U+0020-0024,U+0026-002A,U+002C,U+002E-002F,U+003A-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Lap;font-weight:600 700;src:url('@fontsource/alegreya/files/alegreya-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA;font-display:swap}
+@font-face{font-family:Lap;font-style:italic;font-weight:400;src:url('@fontsource/alegreya/files/alegreya-latin-400-italic.woff2') format('woff2');unicode-range:U+0020-0024,U+0026-002A,U+002C,U+002E-002F,U+003A-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Lap;font-style:italic;font-weight:400;src:url('@fontsource/alegreya/files/alegreya-latin-ext-400-italic.woff2') format('woff2');unicode-range:U+0100-02BA;font-display:swap}
+@font-face{font-family:Lap;font-weight:400;src:url('@fontsource/alegreya-sans/files/alegreya-sans-latin-500-normal.woff2') format('woff2');unicode-range:U+0025,U+002B,U+002D,U+0030-0039,U+2212,U+00D7;font-display:swap}
+@font-face{font-family:Lap;font-weight:600 700;src:url('@fontsource/alegreya-sans/files/alegreya-sans-latin-700-normal.woff2') format('woff2');unicode-range:U+0025,U+002B,U+002D,U+0030-0039,U+2212,U+00D7;font-display:swap}
+/* „Felirat”: a térkép nevei és a kis jelzések, Alegreya Sans */
+@font-face{font-family:Felirat;font-weight:400 700;src:url('@fontsource/alegreya-sans/files/alegreya-sans-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212;font-display:swap}
+@font-face{font-family:Felirat;font-weight:400 700;src:url('@fontsource/alegreya-sans/files/alegreya-sans-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-02BA;font-display:swap}
+
+:root{--lapkep:url('../kep/pergamen.webp');--szov:Lap,Alegreya,Georgia,serif;--cimb:Junicode,Lap,Georgia,serif;--fel:Felirat,"Alegreya Sans",sans-serif;--tinta:#2a1b10;--kek:#234a7d;--kekvil:#e9edf0;--voros:#a3211a;--ujj:rgba(92,60,22,.11)}
+.jatek,.jatek[data-felvonas]{--panel:#eee2cd;--vonal:rgba(58,36,18,.34);--szoveg:#2a1b10;--halk:#66503a;--arany:#76500a;--jo:#2a1b10;--rossz:#a3211a}
+html{font-size:calc(clamp(16px,1.11vw,30px)*var(--k))}
+body{color:var(--tinta);font:400 1.06rem/1.36 var(--szov);font-variant-numeric:tabular-nums lining-nums}
+small{font-size:max(16px,.96rem)}h1,h2,h3{font-family:var(--cimb);font-weight:600;color:var(--tinta)}h2{font-size:1.6rem}h3{font-size:1.18rem;font-weight:500;color:var(--halk)}
+.jatek .proza,.cimlap p{font-family:var(--szov);font-size:1.16rem;line-height:1.45}
+/* egy lap, egy anyag */
+.fent,.lap,.lent,.helylap,.hirlista,.ablak,.lapnagy,.cimlap,.hivas,.teendo,.folott,.modsav,.uzen,.film,.reteg>.jelbub,.utbub,.keskeny .orszagos,.atugrom,.alul{background:#eee2cd var(--lapkep);color:var(--tinta);border:0;box-shadow:none}
+.fent{border-bottom:1px solid rgba(30,18,8,.75)}.lent{border-top:1px solid rgba(30,18,8,.75)}.bal.lap{border-right:1px solid rgba(30,18,8,.6)}.jobb.lap{border-left:1px solid rgba(30,18,8,.6)}
+.helylap,.hirlista,.hivas,.film,.modsav,.uzen,.folott,.jelbub,.utbub,.teendo,.ablak,.lapnagy{box-shadow:0 1px 0 rgba(30,18,8,.5),0 .35rem 1.1rem rgba(18,10,4,.42)!important}
+.fedo{background:rgba(24,15,8,.5)}
+.fent .ido{font:600 1.4rem var(--cimb);color:var(--tinta)}
+/* gomb: írott sor, alatta tintavonal; a kijelölt kék */
+.jatek button{font:700 1rem/1.25 var(--szov);color:var(--tinta);background:none;border:0;border-bottom:1.5px solid rgba(58,36,18,.42);border-radius:0;font-variant-numeric:tabular-nums lining-nums}
+.jatek button:hover:not(:disabled){background:var(--ujj);border-color:var(--tinta)}.jatek button:disabled{color:#7f6b52}.jatek button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--kek);outline-offset:1px}
+.jatek button.piros,.jatek .lent .hadba{background:var(--kek);color:#f6ecd8;border:0}.jatek button.piros:hover:not(:disabled),.jatek .lent .hadba:hover{background:#1b3c67}.jatek button.piros:disabled{background:#a99b85;color:#f0e6d2}.jatek button.piros small{color:#dfe4e6}
+.jatek :is([data-g=tamadas],[data-g=odamegyek],[data-g=akkoris]){background:var(--voros);color:#fbf0dc;border:0}.jatek :is([data-g=tamadas],[data-g=odamegyek],[data-g=akkoris]):hover:not(:disabled){background:#85180f}
+.jatek button.arany{color:var(--tinta);border-color:var(--tinta)}
+.jatek :is(.x,.nagyito button){border-bottom:0;font-family:var(--fel);font-weight:400}.jatek .szo{font-weight:400;color:var(--kek);border-bottom:1px solid currentColor;text-align:left}.jatek .szo:hover{background:none;color:var(--tinta)}
+a{color:var(--kek)}.lsor em,.lepes em{color:var(--arany)}.lepes small,.gomb small{color:var(--halk)!important;font-weight:400}.jatek :is(.lepes,.gomb):disabled small{color:#7f6b52!important}
+.jatek :is(.lepes,.gomb,.alkusor,.orszagsor,.ember,.valasz){font-weight:400}.lepes b,.gomb b{font-weight:700}
+.pont,.lepespont i.tele{background:var(--kek)}.lepespont i{border-color:var(--kek)}
+section{border-top:1px solid rgba(58,36,18,.26)}
+/* kijelölve: kék sorjel, mint a kódexekben */
+.jatek :is(.gomb,.alkusor,.csipek button,.kij,.nehezsegek button,.harom .aktiv)[aria-pressed=true],.jatek .nehezsegek .kij,.jatek .harom .aktiv{background:rgba(35,74,125,.13);color:var(--kek);border-color:var(--kek);font-weight:700}
+/* fent */
+.fent button{border-bottom:0}.fent>span{white-space:nowrap}.vissza,.vissza.kozel{color:var(--voros)}
+/* emberek */
+.jatek .ember{border-bottom:1px solid rgba(58,36,18,.2);margin:0;background:none}.jatek .ember.r1,.jatek .ember.r2{background:none;border-color:rgba(58,36,18,.2)}.jatek .ember.kij{outline:0;background:rgba(35,74,125,.13)}.jatek .sor .ember{border-bottom:0}
+.arc,.cimer{border-color:rgba(30,18,8,.55);background:#d8c9ab}.cimer.ures{background:none}
+/* országok */
+.jatek .orszagsor{background:none;margin:0;padding:.32rem .2rem;border-bottom:1px solid rgba(58,36,18,.2)}.jatek .batusor{border-color:var(--voros)}
+.jatek .alkusor{background:none;margin:0;padding:.12rem .3rem;border-bottom:1px solid rgba(58,36,18,.2)}.jatek .alkusor[aria-pressed=true]{border-color:var(--kek)}.esely>b,.eselyszam b{font-family:var(--cimb)}
+.jelkulcs .v-szovetseg{background:var(--kek)}.jelkulcs .v-ellenseg{background:var(--voros)}.jelkulcs i{background:#9a8a70}
+.ajanlatalj{border-top:1px solid rgba(30,18,8,.6)}.fold select{background:#f6edda;color:var(--tinta)}
+/* térkép feliratai */
+.nev{font:700 max(16px,1.08rem)/1.15 var(--fel);color:#fff8e8}.nev.kul{font-style:normal;color:#e6dcc6}.nev.kij{color:#fff}.jatek .nev,.jatek .varjel,.jatek .babu,.jatek .hagojel{border:0;background:none}.jatek .nev{color:#fff8e8}.jatek .nev:hover{background:none}
+.jatek .reteg>.orsz{background:none;border:0;padding:0;gap:.45rem;color:#fff3dc}.jatek .reteg>.orsz:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}.orsz b{font:600 max(19px,1.4rem)/1.05 var(--cimb);color:#fff6e2;letter-spacing:.02em}.orsz b,.orsz small{text-shadow:0 0 3px #150e07,0 0 3px #150e07,0 1px 4px #150e07,0 0 8px #150e07}.orsz small{font:700 max(16px,1rem)/1.15 var(--fel);color:#efe4cd}.orsz .cimer{width:2.1rem;height:2.1rem;border:1px solid rgba(20,12,5,.8)}
+.orsz em.v-szovetseg,.orsz.d-szovetseg small{color:#bcd4f2}.orsz em.v-semleges{color:#efe4cd}.orsz em.v-ellenseg,.orsz.d-ellenseg small{color:#ffab98}.orsz.magyar b{font-size:max(26px,2.1rem);letter-spacing:.12em}
+.nagyito{background:#eee2cd var(--lapkep);gap:0;box-shadow:0 .2rem .6rem rgba(18,10,4,.4)}.jatek .nagyito button{color:var(--tinta);background:none}.jatek .nagyito button:hover:not(:disabled){background:var(--ujj)}
+.folott b{font:600 1.2rem/1.1 var(--cimb);color:var(--tinta)}.folott,.folott.f-szovetseg,.folott.f-semleges,.folott.f-ellenseg{border:0}.folott .v-szovetseg{color:var(--kek)}.folott .v-semleges{color:var(--tinta)}.folott .v-ellenseg{color:var(--voros)}.folott .cel{color:var(--tinta)}
+.celszo,.hirlista li{font-family:var(--szov);font-size:max(16px,1.08rem)}.jatek .teendo{border:0;background:#eee2cd var(--lapkep)}.jatek .teendo:hover{background:#eee2cd var(--lapkep)}.hirlista li{border-color:rgba(58,36,18,.2)}.hirlista li.nagyhir{font-weight:700}
+.valasztott .adat>b{font:600 1.3rem/1.1 var(--cimb)}.lent .hadba b{font-family:var(--cimb);font-weight:600}.lent .hadba small{color:#dfe4e6}.jatek .lent .hadba[aria-disabled=true]{background:#8c7d67}.jatek .lent .hadba[aria-pressed=true]{outline:2px solid var(--tinta);outline-offset:2px}
+.kisterkep{border-right:1px solid rgba(30,18,8,.6)}.kisterkep button{background:#eee2cd!important;border:0!important}
+.eselyjel{background:var(--voros);border:0;font-family:var(--fel)}.jatek .reteg>.eselyjel{background:var(--voros);color:#fbf0dc;border:0}
+.hadsor i{background:var(--kek)}.oldal.ok .hadsor i{background:var(--voros)}.osszeg{font-family:var(--cimb)}.osszeg small{font-family:var(--szov)}
+.csesely{font-family:var(--fel);color:var(--kek)}.urfold{border-left:0;padding-left:0;font-style:italic}
+.nepsav{background:rgba(58,36,18,.16)}.nepsav i{background:#6b5a43}.nepsav .rej{background:#a8967a}.nepsav .elv{background:var(--voros)}.epulsav i{background:var(--kek)}.pottyok i{border-color:var(--halk);border-radius:50%}
+.utgyuru{border:3px solid var(--kek);box-shadow:0 0 0 2px #f4ead6;border-radius:3px;animation:none}.sugo b,.cimlap .alcim{color:var(--tinta)}.csoport h3{border-color:rgba(58,36,18,.26)}
+.szo.ablak{border:0;color:var(--tinta)}.lapnagy h1,.cimlap h1{color:var(--tinta);font-weight:600}.cimlap{border-right:1px solid rgba(30,18,8,.6)}
+.menusor{gap:0}.menusor button{padding:.5rem .3rem}.menusor button.piros{padding:.55rem .8rem;margin-bottom:.3rem}
+.nyelvgomb{background:#eee2cd var(--lapkep)!important;border:0!important;box-shadow:0 .3rem .9rem rgba(18,10,4,.4)}
+.vilag:not(.ablak){background:none}.europa text{font-family:var(--fel)}.europa text.taj{font-family:var(--cimb);fill:#fff3dc}
+.cst{border:0;border-top:1px solid rgba(58,36,18,.26)}.cst img,.cst>i{border-color:rgba(30,18,8,.5)}.cst>i{color:var(--tinta);font-family:var(--cimb)}.cst.te{border-color:var(--kek)}
+.hangulat,[data-felvonas="2"] .hangulat,[data-felvonas="3"] .hangulat{box-shadow:inset 0 0 12vh 1vh rgba(20,12,4,.28)}
+/* sötéten marad: bevezető, csata */
+.bevezeto button,.csatakep button,.proba button{color:#f0e4c8!important}.bfelirat span,.bcim p,.bvaros b{font-family:var(--szov)!important}.csatakep figcaption{background:#eee2cd var(--lapkep);color:var(--tinta);border:0}.csatakep figcaption i{background:var(--kek)}.csatakep figcaption i.ok{background:var(--voros)}
+@media(max-width:700px){.keskeny .fent [data-g=menu]{background:none}}
+
+/* A térkép jelei: kész modellekből készült csapatok és várak (web/public/m/bab), a szám kis cédulán a zászló alatt */
+.babu{--em:0;transform-origin:50% 100%;pointer-events:auto;height:86px;padding:0;border:0;min-height:0}
+.babu img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.babu b{position:absolute;right:5px;top:31px;min-width:20px;height:19px;padding:0 4px;background:#efe4c9;color:var(--tinta);font:700 16px/18px var(--fel);text-align:center;border:1px solid #1b110a;border-radius:1px}
+.babu.kiraly b{background:var(--kek);color:#fff}.babu.ellen b{background:var(--voros);color:#fff}
+.babu i{position:absolute;left:4%;right:4%;bottom:1px;height:26px;border-radius:50%;border:3px solid transparent}
+.babu.kijelolt i{border-color:#f7ecd2;box-shadow:0 0 0 2px var(--kek),inset 0 0 0 2px var(--kek)}
+.babu:hover{z-index:9999!important}.babu:hover img{filter:brightness(1.14)}
+.babu[data-tobb]:not([data-tobb=""])::after{content:attr(data-tobb);position:absolute;left:0;top:6px;min-width:22px;height:19px;background:#efe4c9;border:1px solid #1b110a;color:var(--tinta);font:700 16px/18px var(--fel);padding:0 3px}
+.babu.lecsap img{animation:lecsap .34s ease-out}@keyframes lecsap{0%{transform:none}30%{transform:translateY(4px) scale(1.05,.93)}65%{transform:translateY(-2px) scale(.98,1.03)}}
+.varjel{line-height:0}.varkep{position:relative;display:block}.varkep img{position:absolute;inset:0;width:100%;height:100%}
+.varkep .kesz{position:absolute;left:8%;right:8%;bottom:-5px;height:6px;background:#1b110a;padding:1px}.varkep .kesz i{display:block;height:4px;background:#efe4c9}
+.falu{display:block;width:9px;height:9px;border-radius:50%;background:#efe4c9;border:2px solid #1b110a}
+.hagokep{position:relative;display:block}.hagokep img{position:absolute;left:50%;bottom:calc(100% - 3px);transform:translateX(-50%)}
+.cedula{display:flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 6px;background:#efe4c9;color:var(--tinta);border:1px solid #1b110a;font:700 16px/22px var(--fel);white-space:nowrap}.hagojel:is(:hover,.nyitva) .cedula{background:#fff8e6}
+.folyonev{font-family:var(--cimb);font-style:italic;letter-spacing:.12em;fill:#d4ecf6;stroke:#0c2230;stroke-width:3.4px;paint-order:stroke;stroke-linejoin:round}
+.jatek .jelgomb{background:#eee2cd var(--lapkep);color:var(--voros);border:0;border-bottom:2px solid var(--voros);font:700 16px/1.3 var(--fel)}
+
+/* ---- események: négy forma. Doboz egyik válaszon sincs, csak tintavonal köztük. */
+.esem{background:#eee2cd var(--lapkep);color:var(--tinta);box-shadow:0 1px 0 rgba(30,18,8,.5),0 .35rem 1.1rem rgba(18,10,4,.42)}.esem h2,.esem p{margin:0}.esem figure{margin:0}
+.esem .valaszok{display:flex;flex-direction:column;margin-top:.9rem;border-top:1.5px solid rgba(58,36,18,.55)}.jatek .valasz{display:block;width:100%;text-align:left;padding:.55rem .5rem .6rem;border:0;border-bottom:1px solid rgba(58,36,18,.32)}.valaszok .valasz:last-child{border-bottom:0}.jatek .valasz b{display:block;font:700 1.12rem/1.25 var(--szov)}.valasz .hatas{font-size:max(16px,1rem)}.csesely{display:block;color:var(--halk);font-size:max(16px,.95rem)}
+.fedo.f-hir{background:none;display:block;padding:0}.fedo.f-tanacs{background:linear-gradient(rgba(24,15,8,0) 35%,rgba(24,15,8,.5));place-items:end center;padding:0}
+/* nagy lap: a kép keret nélkül ül a pergamenen */
+.nagylap{display:grid;grid-template-columns:auto minmax(24rem,34rem);gap:0 2.6rem;align-items:center;padding:2rem 2.8rem 1.8rem 2rem;max-width:min(84rem,97vw);max-height:calc(100dvh - 2rem)}.nagylap figure{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}.nagylap figure img{display:block;width:auto;height:auto;max-width:min(44rem,48vw);max-height:min(40rem,calc(100dvh - 9.5rem))}.nagylap figcaption{max-width:26rem}.nagylap:has([src*=csata1],[src*=futas],[src*=kivonulas],[src*=budahegy],[src*=kan]) figcaption{max-width:44rem}
+.nagylap h2{font-size:2.5rem;line-height:1.08;margin-bottom:.7rem;color:var(--tinta)}.nagylap .proza{font-size:1.24rem}
+/* levél: keskeny lap, két hajtással, alul függő pecséttel */
+.levelallo{display:flex;flex-direction:column;align-items:center;width:min(35rem,96vw);max-height:calc(100dvh - 2rem)}.level{position:relative;width:100%;padding:2.4rem 3rem 2.2rem;background:linear-gradient(transparent calc(50% - 1px),rgba(58,36,18,.2) 50%,rgba(255,250,235,.5) calc(50% + 1px),transparent calc(50% + 2px)),#eee2cd var(--lapkep)}.level .cimzes{font:500 1.18rem/1.3 var(--cimb);color:var(--voros);margin-bottom:.8rem}.level .proza{font:400 1.36rem/1.5 var(--cimb);color:var(--tinta)}
+.fuggo{position:absolute;right:-4.6rem;bottom:-1.6rem;display:flex;flex-direction:column;gap:.5rem}.fuggo img{width:7.6rem;height:7.6rem;object-fit:cover;border-radius:50%;box-shadow:0 .25rem .6rem rgba(18,10,4,.5)}
+.valaszlap{width:calc(100% - 3rem);padding:.2rem 1.4rem .4rem}.valaszlap .valaszok{margin-top:0;border-top:0}
+/* tanács: alul, az úr képe és egy mondata, a válaszok egymás mellett */
+.tanacs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.6rem;align-items:center;width:min(74rem,100vw);padding:1.2rem 2rem .9rem}.tanacs figure img{display:block;height:13rem;width:10.4rem;object-fit:cover;object-position:50% 18%}.tanacs .pecsetkep img{width:11rem;height:11rem;border-radius:50%}.tanacs:not(:has(figure)){grid-template-columns:minmax(0,1fr);width:min(62rem,100vw)}
+.beszel{display:flex;flex-wrap:wrap;gap:0 .7rem;align-items:baseline}.beszel b{font:600 1.45rem/1.2 var(--cimb)}.beszel span{color:var(--halk)}.mondat{font:400 1.5rem/1.4 var(--cimb);padding:.35rem 0 .3rem}.tanacs .kepsor{color:var(--halk);font-size:max(16px,.9rem)}
+.tanacs .valaszok{grid-column:1/-1;flex-direction:row}.tanacs .valasz{flex:1 1 0;border-bottom:0;border-right:1px solid rgba(58,36,18,.32);padding:.6rem 1rem .7rem}.tanacs .valasz:last-child{border-right:0}
+.bejon{animation:bejon .35s ease-out}@keyframes bejon{from{transform:translateY(2.5rem);opacity:0}}
+/* hír: cédula a helyszínen, vonal köti a térképhez */
+.esem.hir{position:absolute;left:0;top:0;width:26rem;padding:1rem 1.3rem .5rem;will-change:transform}.hir h2{font-size:1.5rem;line-height:1.15;margin-bottom:.35rem}.hir .proza{font-size:1.1rem}.holvan{color:var(--voros);font:700 max(16px,1rem)/1.3 var(--fel)}.hir .valaszok{margin-top:.6rem}.hir .valasz{padding:.42rem .3rem .46rem}
+.cedulaszar{position:absolute;left:0;top:0;height:0;border-top:2px solid var(--tinta);transform-origin:0 0;filter:drop-shadow(0 0 1.5px #f3e6cb)}.cedulaszar:before{content:"";position:absolute;left:-6px;top:-7px;width:8px;height:8px;border:2px solid var(--tinta);background:#f3e6cb;border-radius:50%}
+.alacsony .nagylap{padding:1rem 1.6rem .8rem 1rem;gap:0 1.6rem}.alacsony .nagylap figure img{max-height:calc(100dvh - 6.6rem);max-width:42vw}.alacsony .nagylap h2{font-size:1.9rem;margin-bottom:.35rem}.alacsony .nagylap .proza{font-size:1.1rem;line-height:1.36}.alacsony .esem .valaszok{margin-top:.45rem}.alacsony .valasz{padding:.3rem .4rem .34rem}.alacsony .level{padding:1.2rem 2.4rem 1.1rem}.alacsony .level .proza{font-size:1.18rem;line-height:1.4}.alacsony .levelallo{width:min(42rem,96vw)}.alacsony .tanacs{padding:.7rem 1.6rem .5rem}.alacsony .tanacs figure img{height:9rem;width:7.6rem}.alacsony .mondat{font-size:1.28rem}.alacsony .esem.hir{width:30rem;padding:.6rem 1rem .3rem}
+@media(max-width:1000px){.level .fuggo{position:static;flex-direction:row;justify-content:flex-end;margin:.2rem -.4rem -2.2rem 0}.level .fuggo img{width:4.6rem;height:4.6rem}.level:has(.fuggo img)+.valaszlap{padding-top:1.1rem}}
+@media(max-width:700px){.fedo.f-hir,.fedo.f-tanacs{display:grid;place-items:end stretch;padding:0}.esem.hir{position:static;width:auto;padding:.7rem .9rem .3rem;max-height:72dvh;overflow:auto}
+ .jatek .nagylap{grid-template-columns:minmax(0,1fr);padding:.7rem .9rem .5rem;gap:.5rem;max-height:calc(100dvh - .8rem);overflow:auto}.nagylap figure{align-items:center}.jatek .nagylap figure img{max-width:100%;max-height:26dvh}.nagylap h2,.alacsony .nagylap h2{font-size:1.55rem;margin-bottom:.25rem}.jatek .nagylap .proza{font-size:1.06rem;line-height:1.35}
+ .jatek .level{padding:1.2rem 1.2rem 1.4rem}.jatek .level .proza{font-size:1.18rem;line-height:1.4}.valaszlap{width:calc(100% - 1rem);padding:.1rem .8rem .2rem}
+ .jatek .tanacs{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:.7rem .9rem .3rem;gap:0 .8rem;max-height:80dvh;overflow:auto}.jatek .tanacs figure img{width:5rem;height:6.4rem}.jatek .tanacs .pecsetkep img{width:5rem;height:5rem}.jatek .mondat{font-size:1.16rem;line-height:1.36}.beszel b{font-size:1.2rem}.tanacs .valaszok{flex-direction:column}.tanacs .valasz{flex:none;border-right:0;border-bottom:1px solid rgba(58,36,18,.32);padding:.45rem .2rem}}
+@media(prefers-reduced-motion:reduce){.bejon{animation:none}}
+.egyutt{white-space:nowrap}/* piros csak ellenség és veszély: a rossz következményt a kitöltött jel mutatja, nem a szín */
+.jatek .hatas .rossz,.jatek .hatas .jo{color:var(--tinta)!important}.hatas>span{margin-right:.9rem}.hatas .rossz .ikon{fill:rgba(58,36,18,.34)}
+.tanacs .targykep img{width:auto;height:auto;max-width:438px;mix-blend-mode:multiply}
+/* fektetett telefon: a szöveg és a válaszok egymás mellé kerülnek */
+@media(max-height:450px) and (min-width:560px){.esem .valaszok{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}.esem .valaszok .valasz{border-bottom:0;border-top:1px solid rgba(58,36,18,.32);margin-top:-1px}.valaszok[data-db="3"] .valasz:last-child{grid-column:1/-1}.tanacs .valaszok[data-db="3"]{grid-template-columns:repeat(3,1fr)}.tanacs .valaszok[data-db="3"] .valasz:last-child{grid-column:auto}
+ .fedo.f-hir{display:grid;place-items:end stretch}.jatek .esem.hir{position:static;transform:none!important;width:auto;padding:.5rem 1.2rem .3rem}.cedulaszar{display:none}.jatek .nagylap{padding:.6rem 1.2rem .5rem .8rem;grid-template-columns:auto minmax(0,1fr)}.jatek .nagylap figure{min-width:auto;max-width:31vw}.jatek .nagylap figure img{max-height:calc(100dvh - 5.4rem);max-width:30vw}
+ .jatek .levelallo{width:min(48rem,97vw)}.jatek .level{padding:.8rem 1.6rem}.level .cimzes{margin-bottom:.3rem}.jatek .level .proza{font-size:1.1rem;line-height:1.34}.level .fuggo{margin-top:-1.6rem}.level .fuggo img{width:3.8rem;height:3.8rem}}
+@media(max-height:480px) and (min-width:701px){.keskeny .fent{gap:.45rem;padding:0 .2rem}.keskeny .fent button{padding:.2rem .4rem}}
+.allasok{gap:.1rem;flex-basis:19rem}.valasztott .adat{min-width:0}
+/* alacsony és nem széles ablak: a két tábori állás leírása a gomb súgójában marad */
+@media(max-height:640px) and (max-width:1250px){.allasok small{display:none}.allasok .gomb{min-height:2.4rem}}
+
+/* Támadóablak: jobbra az ellenség, alatta az okok. Záróoldal: a kép alatt a számok, a krónika külön lapon. */
+.tulold{display:flex;flex-direction:column;gap:.5rem;align-self:stretch;border-left:1px solid var(--vonal);padding-left:1.4rem}.tulold>p{margin:0;font-size:max(16px,1.05rem)}.tamadas h2{font-size:2rem;margin:0}.tamadas h2+p{margin:0 0 .4rem}.tamadas .eselyszam .okok{list-style:none;margin:.5rem 0;padding:.5rem 0;display:block;border:solid rgba(58,36,18,.32);border-width:1px 0}.eselyszam .okok li{padding:.1rem 0}.eselyszam .okok:empty{display:none}.hadsor{gap:3px}.hadsor i{width:9px;height:14px}.oldal .nevsz{display:block;font-size:max(16px,1.05rem)}
+.vkep .tetel{margin:.8rem 0 0}.vege p.donto{margin:.2rem 0 .8rem}.jatek .lapnagy .dontesek{columns:3 17rem;column-gap:2rem;margin:.8rem 0 1.2rem}.dontesek section{border:0;margin:0 0 .7rem;padding:0;break-inside:avoid}.dontesek p{margin:.1rem 0;line-height:1.35}
+.jatek .hfej .zsoldja{display:block;font:400 max(16px,1rem) var(--fel)}
+/* Hadba hívás közben a gyülekezők sora mindent elmond: a teendő és a kurzor melletti doboz addig nem takar. */
+.jatek:has(.hivas) :is(.teendo,.folott){display:none}@media(min-width:701px){.jatek .hivas{left:5.2rem;right:.4rem;bottom:calc(var(--lab) + .4rem);max-width:none}.jatek .hivas li{width:8.6rem}}
+/* Alacsony ablak: az urak kép nélkül, egy sorban a név és a csapatok száma, így mind a kilenc kifér. */
+@media(max-height:700px) and (min-width:701px){.jatek .bal.sor{width:6.3rem;padding:.2rem .3rem}.jatek .bal.sor .gorgo{display:flex;flex-direction:column}.jatek .sor .ember{flex:1 1 0;flex-direction:row;justify-content:space-between;min-height:0;padding:0 .1rem 0 .6rem;border-bottom:1px solid rgba(58,36,18,.16)}.sor .ember .arc.kis{display:none}.jatek .sor .ember .hany{position:static;order:2;background:none;line-height:1}.jatek .hivas{left:6.6rem}}
+.jatek:not(:has(.orszaglap)) .teendo{max-width:min(66rem,calc(100vw - 1rem))}
+@media(max-width:700px){.tulold{border:0;padding:0;grid-column:1/-1}.jatek .lapnagy .dontesek{columns:1}}
+/* Az urak keskeny sávja: a kép sarkában a csapatok száma, alatta a rövid név. A neheztelő úr neve piros, felkiáltójellel. */
+.sor .ember .hany{position:absolute;right:0;top:0;min-width:1.35rem;padding:0 .2rem;text-align:center;font:600 max(16px,1rem)/1.35 var(--fel);background:#eee2cd;color:var(--tinta)}.jatek .sor .ember em{font-size:max(16px,1rem);font-weight:400;line-height:1.15;white-space:nowrap;letter-spacing:-.01em}.jatek .sor .ember em.rossz{color:var(--voros);font-weight:600}
+.hatas .elojel{display:inline-block;min-width:.75em;font-weight:600}.taborjel .ikon{margin:0 0 0 .2em}
+/* ---- „Gépinek látszik?” próba (F5) ---- */
+/* tartalomjegyzék módjára: pontsor viszi a szemet a számig */
+.tetel li:has(>b){align-items:baseline}.tetel li:has(>b)::after{content:"";order:1;flex:1;min-width:1.2rem;border-bottom:2px dotted rgba(58,36,18,.38);transform:translateY(-.22em)}.tetel li>b{order:2}
+/* a lap első betűje kék iniciálé, mint a krónikákban */
+.nagylap .proza::first-letter{float:left;font:500 3.3em/.76 var(--cimb);color:var(--kek);padding:.05em .08em 0 0}
+/* mai fénykép a kódexben: visszafogott szín, a kép tartalma nem változik */
+.vkep img[src*=vegrom]{filter:sepia(.42) saturate(.62) contrast(1.04)}
+.jatek .lent small,.jatek .jelgomb{font-size:max(16px,.86rem)}
+/* főmenü: a Képes Krónika Béla-lapja a pergamenen */
+.cimlap{display:flex;flex-direction:column}.cimkep{margin:auto 0 0;padding-top:1.2rem;min-height:0;display:flex;align-items:flex-end;gap:.8rem}.cimkep img{display:block;min-height:0;max-width:100%;max-height:min(19rem,calc(100dvh - 36.8rem));object-fit:contain;object-position:left bottom;mix-blend-mode:multiply}.cimkep figcaption{color:var(--halk);font-size:max(16px,.86rem)}@media(min-height:861px){.cimlap{padding-top:5vh;padding-bottom:1.2rem}}@media(max-height:860px),(max-width:700px){.cimkep{display:none}}
+/* országlap: nagyobb uralkodókép, ha van hozzá hely */
+@media(min-height:860px) and (min-width:1100px){.orszaglap .fej.kicsi .arc.kis{width:4.7rem;height:5.7rem;object-fit:cover;object-position:50% 15%}.orszaglap .fej.kicsi{gap:1rem;margin-bottom:.2rem}.orszaglap .fej.kicsi h2{font-size:2rem}.jatek .orszaglap .alkusor{min-height:1.8rem}}
+.jatek .lapnagy.kronika{width:min(82rem,97vw)}.jatek .kronika .dontesek{columns:4 15rem}
+/* második kör */
+/* a lap mögött a térkép látszik: a sötétítés a szélek felé erősödik, nem egyenletes szürke fólia */
+.fedo:not(.f-hir,.f-tanacs,.menu){background:radial-gradient(ellipse at 50% 46%,rgba(24,15,8,.24) 30%,rgba(24,15,8,.68) 100%)}
+/* merített papír: a levél és a nagy lap széle nem vonalzóval vágott */
+@media(min-width:701px){.esem:is(.level,.nagylap){position:relative;isolation:isolate;background:none;box-shadow:none}.esem:is(.level,.nagylap)::before{content:"";position:absolute;inset:0;z-index:-1;background:#eee2cd var(--lapkep);clip-path:polygon(0.0% 1.3px,4.8% 1.6px,8.1% 2.3px,12.2% 2.0px,14.9% 0.4px,18.5% 1.0px,22.7% 1.7px,27.2% 0.1px,30.9% 1.9px,35.3% 0.1px,38.2% 1.1px,42.6% 0.1px,45.4% 0.1px,49.6% 2.0px,54.0% 1.9px,58.4% 1.4px,60.8% 0.4px,65.7% 1.9px,68.7% 0.1px,73.0% 3.4px,77.0% 1.5px,81.5% 3.5px,84.0% 0.7px,88.9% 3.9px,92.8% 1.0px,96.6% 1.7px,calc(100% - 3.1px) 0.0%,calc(100% - 2.4px) 5.7%,calc(100% - 0.2px) 9.7%,calc(100% - 1.7px) 14.8%,calc(100% - 1.1px) 20.3%,calc(100% - 2.2px) 25.4%,calc(100% - 1.4px) 30.4%,calc(100% - 2.4px) 35.8%,calc(100% - 1.7px) 39.4%,calc(100% - 0.2px) 44.5%,calc(100% - 1.7px) 49.1%,calc(100% - 0.5px) 55.2%,calc(100% - 1.3px) 59.5%,calc(100% - 3.7px) 65.6%,calc(100% - 1.6px) 70.4%,calc(100% - 2.8px) 74.8%,calc(100% - 1.9px) 80.6%,calc(100% - 0.2px) 85.4%,calc(100% - 0.6px) 90.0%,calc(100% - 3.9px) 94.8%,100.0% calc(100% - 0.0px),96.5% calc(100% - 3.4px),92.7% calc(100% - 1.3px),88.0% calc(100% - 1.6px),85.3% calc(100% - 3.3px),80.9% calc(100% - 1.4px),76.9% calc(100% - 0.1px),73.0% calc(100% - 1.2px),68.6% calc(100% - 1.3px),64.9% calc(100% - 1.9px),62.2% calc(100% - 0.6px),58.7% calc(100% - 3.5px),54.4% calc(100% - 3.2px),50.6% calc(100% - 1.9px),46.3% calc(100% - 1.9px),41.8% calc(100% - 2.5px),37.8% calc(100% - 3.6px),34.4% calc(100% - 0.8px),30.3% calc(100% - 0.6px),27.0% calc(100% - 0.4px),22.4% calc(100% - 2.3px),19.3% calc(100% - 0.5px),15.5% calc(100% - 3.0px),11.3% calc(100% - 1.5px),8.2% calc(100% - 1.0px),3.5% calc(100% - 1.4px),0.5px 100.0%,1.7px 95.5%,1.5px 89.4%,0.4px 84.7%,1.2px 79.3%,0.1px 74.0%,1.9px 69.6%,0.2px 65.8%,3.1px 59.0%,1.0px 54.6%,1.3px 49.3%,1.8px 45.5%,1.5px 39.5%,3.6px 35.4%,2.7px 30.8%,0.8px 24.1%,1.5px 19.4%,3.3px 14.6%,1.3px 9.2%,2.0px 4.6%)}.esem.level::before{background:linear-gradient(transparent calc(50% - 1px),rgba(58,36,18,.2) 50%,rgba(255,250,235,.5) calc(50% + 1px),transparent calc(50% + 2px)),#eee2cd var(--lapkep)}.esem:is(.level,.nagylap)::after{content:"";position:absolute;inset:5px 3px -7px;z-index:-2;background:rgba(18,10,4,.55);filter:blur(9px)}
+ .nagylap>div{align-self:start;padding-top:.6rem}}
+.sor .ember .hany{position:static;min-width:0;padding:0;background:none;font:700 max(16px,1rem)/1.15 var(--fel);color:var(--tinta)}.jatek .sor .ember .arc.kis{border:0}
+.vszov{display:flex;flex-direction:column}.vszov .alul{margin-top:auto;padding-top:1rem}.tetel .bel>span{padding-left:1.1rem}.dontesek p i{font-family:var(--szov)}
+.jatek .bal.sor{padding-left:.1rem;padding-right:.1rem}.jatek .sor .ember em{letter-spacing:-.025em}
+/* a fejléc gombjai soha nem szorulhatnak le: előbb a zene címe, aztán a háborúból hátralévő idő tűnik el, végül a visszaszámláló rövidül */
+@media(min-width:701px){.fent>button{flex:none}.fent>.vissza{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}}
+@media(min-width:701px) and (max-width:1380px){.fent .zenegomb small{display:none}}@media(min-width:701px) and (max-width:1180px){.fent .vissza small{display:none}}

@@ -14,9 +14,8 @@
     "ellenoriz": "npm run tipus && npm run teszt"
   },
   "dependencies": {
-    "@fontsource/cormorant-garamond": "6.0.1",
-    "@fontsource/source-sans-3": "6.0.1",
-    "@fontsource/spectral": "6.0.1",
+    "@fontsource/alegreya": "^6.0.1",
+    "@fontsource/alegreya-sans": "^6.0.1",
     "@three.ez/instanced-mesh": "0.3.16",
     "howler": "2.2.4",
     "n8ao": "2.1.2",

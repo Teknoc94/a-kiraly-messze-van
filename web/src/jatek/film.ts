@@ -201,7 +201,7 @@ export class Film {
   }
   /** A cím szövege egyszer, nagy felbontásban; ebből sűrűsödik össze a füst. */
   private async cimkep(): Promise<THREE.Texture> {
-    const c = document.createElement('canvas'); c.width = 4096; c.height = 820; if (KONNYU) { c.width = 2048; c.height = 410; } const x = c.getContext('2d')!; await document.fonts?.load('600 200px "Cormorant Garamond"', this.cim).catch(() => null); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); if (KONNYU) x.scale(.5, .5); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; let m = 460; do { m -= 10; x.font = `600 ${m}px "Cormorant Garamond", serif`; } while (x.measureText(this.cim).width > 3750); x.fillText(this.cim, 2048, 420); const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; this.tex.push(t); return t;
+    const c = document.createElement('canvas'); c.width = 4096; c.height = 820; if (KONNYU) { c.width = 2048; c.height = 410; } const x = c.getContext('2d')!; await document.fonts?.load('600 200px Junicode', this.cim).catch(() => null); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); if (KONNYU) x.scale(.5, .5); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; let m = 460; do { m -= 10; x.font = `600 ${m}px Junicode, serif`; } while (x.measureText(this.cim).width > 3750); x.fillText(this.cim, 2048, 420); const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; this.tex.push(t); return t;
   }
   /** Egy képkocka a film `t` másodpercében. `fel`: 0–1 közötti összfényerő. */
   rajz(t: number, fel = 1, pontos = true): void {

@@ -87,6 +87,10 @@ export const kovarak = (s: GameState): number => BEL.filter((p) => szintje(k(s).
 export function kiralyiHad(s: GameState, hol = k(s).kiraly.hol): Army[] {
   const q = k(s), sajat = eloSereg(s, q.kiraly.sereg); return itt(s, hol).filter((a) => a === sajat || (a.owner > 0 && a.owner !== TATAR && q.urak[a.owner]?.sereg === a.id));
 }
+/** Ott van-e maga a király, sereggel? Csak ilyenkor az ő csatája; a messzi hadak maguk harcolnak. */
+export const kiralyOtt = (s: GameState, p: number): boolean => k(s).kiraly.szabad && k(s).kiraly.hol === p && kiralyiHad(s, p).length > 0;
+/** Tart-e a Kárpátok vonala? Egy betört, élő oszlop már áttörés. */
+export const karpatAll = (s: GameState): 'nincs' | 'tart' | 'attort' => (!k(s).karpatOr ? 'nincs' : k(s).horda.oszlopok.some((o) => { const a = eloSereg(s, o.fo) ?? eloSereg(s, o.portya); return a !== null && TARTOMANYOK[a.province]!.bel; }) ? 'attort' : 'tart');
 /** Minden magyar oldali had egy helyen (az otthon maradtak is védik a földjüket). */
 export const vedok = (s: GameState, p: number): Army[] => itt(s, p).filter((a) => a.owner >= 0 && a.owner !== TATAR && (a.owner !== KOTONY || k(s).kunok === 'veled'));
 export const oszlop = (s: GameState, id: OszlopId): Oszlop => k(s).horda.oszlopok.find((o) => o.id === id)!;
