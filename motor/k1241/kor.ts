@@ -2,14 +2,14 @@
 /** A világ köre: hadak jönnek, a tatár lép, élelem, pénz, jelek, vége. */
 import { removeArmy } from '../engine/helpers';
 import type { GameState } from '../engine/types';
-import { BEL, EPITES, HABORU_VEGE, KIRALY, KOROK, KOTONY, SZAM, SZOMSZED, T, TARTOMANYOK, TATAR, TISZA_KERULO, URAK, hatar, korAdat } from './adat';
+import { KORONA_KEZDET, BEL, EPITES, HABORU_VEGE, KIRALY, KOROK, KOTONY, SZAM, SZOMSZED, T, TARTOMANYOK, TATAR, TISZA_KERULO, URAK, hatar, korAdat } from './adat';
 import { hadaOszlik, urRng } from './harc';
 import { hordaKor } from './horda';
 import { ujJelenetek } from './jelenetek';
 import { kulKor, rendKor } from './kulhon';
 import { TISZA_NYUGAT, db, elfogEsely, eloSereg, evszak, fazis, hir, itt, jarhat, jeg, jobbPart, k, kedv, kovarak, kiralyiHad, oszlop, oszlopErek, tatarok, tett, tiszaVonal, ut, vanTerv } from './szabaly';
 import { hullam } from './hullam';
-import { seregUt } from './lepes';
+import { hazaUt, hazaer, seregUt } from './lepes';
 import { levelJon, levelKiderul } from './level';
 import { tervKorre } from './terv';
 import type { Donto, Haboru, Kieg, Kimenet, OszlopId } from './tipus';
@@ -23,7 +23,7 @@ function hadakJonnek(s: GameState): void {
       if (a.province !== q.kiraly.hol) continue; u.var++;
       // aki nem szeret és tétlenül áll a táborban, hazamegy
       if (u.var === 1 && kedv(s, ur) < -10) hir(s, { f: 'hazakeszul', ki: ur, n: a.units.length, fontos: true });
-      if (u.var >= 2 && kedv(s, ur) < -10) { u.sereg = null; u.var = 0; const h = BEL.find((p) => s.provinces[p]!.owner === ur && !tatarok(s, p).length); if (h !== undefined) a.province = h; hir(s, { f: 'hazament', ki: ur, n: a.units.length }); }
+      if (u.var >= 2 && kedv(s, ur) < -10) { const n = a.units.length; hazaer(s, ur, hazaUt(s, ur) ?? a.province); hir(s, { f: 'hazament', ki: ur, n }); }
       continue;
     }
     const honnan = a.province, l = ut(s, honnan, u.cel); if (!l) { hir(s, { f: 'nincsUt', ki: ur }); u.cel = null; continue; }
@@ -44,7 +44,7 @@ function utKovet(s: GameState): void {
 }
 /** Mennyivel változik a kincstár a kör végén? Ugyanez a szám látszik a felületen. */
 export function varhatoPenz(s: GameState): number {
-  const q = k(s), fold = BEL.filter((p) => s.provinces[p]!.owner === KIRALY && q.t[p]!.dult < 2 && !tatarok(s, p).length).length / 9, nep = fazis(s) === 'epit' ? .35 + .65 * nepMutato(s) / 100 : 1;
+  const q = k(s), n = BEL.filter((p) => s.provinces[p]!.owner === KIRALY && q.t[p]!.dult < 2 && !tatarok(s, p).length).length, /* minden királyi föld hoz valamit: kilencig egy kilencedet, afölött kevesebbet, a kezdeti birtok másfélszeres bevétel */ fold = n <= 9 ? n / 9 : 1 + .5 * (n - 9) / (KORONA_KEZDET - 9), nep = fazis(s) === 'epit' ? .35 + .65 * nepMutato(s) / 100 : 1;
   return Math.round(korAdat(s.turn).bev * Math.min(1.5, fold) * nep) - Math.round(db(kiralyiHad(s)) * SZAM.zsold) - q.vamKedv * 3 - (q.rontas ?? 0) * SZAM.rontasBev - (q.adofizeto ? 22 : 0);
 }
 function elelemPenz(s: GameState): void {

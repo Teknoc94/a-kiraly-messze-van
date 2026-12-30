@@ -104,6 +104,8 @@ export interface Kul {
   menedek: boolean; bekes: boolean; atvonulas: boolean;
   /** Mit ígértél neki későbbre? */
   tartozol: boolean;
+  /** Ekkor kéri számon a későbbre ígért segítséget. Régi mentésben nincs: ott nem kéri. */
+  szamon?: number;
   /** Vállalta, hogy a maga földjén feltartja Ordát. Egyszer lehet kérni. */
   feltart?: boolean;
   naplo: { kor: number; f: string }[];
@@ -142,6 +144,8 @@ export interface K1241 {
   rendek?: Partial<Record<RendId, number>>;
   /** Zálogba vagy végleg átadott tartományok. */
   atadva: { p: number; ki: OrszagId; vegleg: boolean }[];
+  /** Kihez és mikor ment követ: aki sokfelé kér, annak híre megy. */
+  kertek?: { kor: number; ki: OrszagId }[];
   /** Külföldi segédhad a királyi seregben. */
   segedhad: { ki: OrszagId; db: number; meddig: number }[];
   /** Ki kért utoljára? Ugyanaz kétszer egymás után nem kér. */
@@ -196,6 +200,8 @@ export type Lepes =
   | { t: 'hivas'; hova: number }
   | { t: 'megnyer'; ur: PlayerId }
   | { t: 'adomany'; tart: number; ur: PlayerId }
+  /** Hazaengedi a hadával együtt: nem sértődik meg, és újra hívható. */
+  | { t: 'hazakuld'; ur: PlayerId }
   | { t: 'visszavesz'; tart: number }
   | { t: 'epit'; tart: number; mi: EpitMi; siet?: boolean }
   | { t: 'urEpit' | 'telepit' | 'orseg' | 'raktar' | 'kiurit' | 'feleget' | 'torlasz' | 'felderit'; tart: number }

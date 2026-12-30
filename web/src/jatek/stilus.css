@@ -50,10 +50,9 @@ section{border-top:1px solid rgba(216,179,106,.22);margin-top:.5rem;padding-top:
 .menusor{display:flex;flex-direction:column;gap:.4rem;margin-top:.7rem}.menusor button{display:flex;justify-content:space-between;align-items:baseline;gap:1.200rem;text-align:left;padding:.45rem .9rem}.menusor small{font-weight:400;color:var(--halk);text-align:right}.menusor .piros small{color:#f0dcc0}
 .nehezsegek .kij{border-color:var(--arany);background:#2a2415}.nehezsegek small{font-weight:400}.pipa{display:flex;gap:.6rem;align-items:center;margin-top:.8rem}.sugo{list-style:none;padding:0;margin:.5rem 0 0;max-width:44rem;display:grid;gap:.6rem}.sugo b{display:block;color:var(--arany)}
 .csoport h3{border-bottom:1px solid #2b2920;padding-bottom:.15rem}.csoport details{margin:.3rem 0}.csoport summary{cursor:pointer;color:var(--halk);font-size:max(16px,.92rem);padding:.25rem 0}.mitol i{font-style:normal}.celsor .mitol span{font:inherit}.celsor{gap:.05rem}
-.utgyuru{position:fixed;left:0;top:0;border:3px solid #ffd76a;border-radius:8px;box-shadow:0 0 0 3px rgba(0,0,0,.6),0 0 22px 6px rgba(255,205,90,.55);pointer-events:none;z-index:4;animation:lukt 1.4s ease-in-out infinite alternate}@keyframes lukt{to{box-shadow:0 0 0 3px rgba(0,0,0,.6),0 0 8px 2px rgba(255,205,90,.25)}}
-.utbub{position:fixed;left:0;top:0;width:min(20rem,88vw);background:#1d1a10;border:1px solid #ffd76a;padding:.6rem .8rem;z-index:4}.utbub p{margin:0 0 .4rem;font:400 1.08rem/1.35 var(--szov)}.utbub div{display:flex;justify-content:space-between;align-items:center}
+
+.utbub{position:fixed;left:0;top:0}
 @media(max-height:700px){.cimlap{padding:1rem 1.600rem}.cimlap h1{font-size:2.400rem}.cimlap p{font-size:1rem;line-height:1.4}.cimlap .halk{margin-top:.6rem}.menusor{gap:.25rem}.menusor button{padding:.2rem .9rem}.menu .ablak{padding:.8rem 1rem}}
-@media(prefers-reduced-motion:reduce){.utgyuru{animation:none}}
 .epulsav i{background:#ffd76a}.pipa.siet{margin-top:.4rem;font-size:max(16px,.95rem)}button.lepes.arany{border-color:var(--arany)}
 .orszagos .lepes{width:12.5rem}[data-vonal] h3{display:block}[data-vonal] h3 b{font:600 1rem var(--fel)}
 /* Országnevek, címerek, diplomácia */

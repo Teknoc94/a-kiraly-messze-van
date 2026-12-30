@@ -208,6 +208,8 @@ export class Tabla {
   egesz(): number { return THREE.MathUtils.clamp(Math.max(17.6 * this.h / Math.max(200, this.w - this.bal - this.jobb), this.lent ? 9.9 * this.h / Math.max(120, this.h - this.lent * 1.37) : 0), 12.4, 20); }
   /** Ha a pont panel alatt van vagy kilóg, beúsztatja. */
   latszon(l: number, b: number, jobb: number): void { const [x, y] = this.vetit(l, b); if (x > this.bal + 50 && x < this.w - jobb - 60 && y > 130 && y < this.h - 130) return; const m = this.cT * .5 / this.h; this.X += Math.max(0, x - (this.w - jobb - 160)) * m - Math.max(0, this.bal + 140 - x) * m; this.Z += (Math.max(0, y - (this.h - 220)) - Math.max(0, 200 - y)) * m * 1.2; this.fog(); }
+  /** Úgy áll be, hogy ezek a helyek mind jól látszódjanak a szabad részen. */
+  mutasd(l: [number, number][], szoros = 1): void { const x = l.map(([a]) => wx(a)), z = l.map(([, b]) => wz(b)), dx = Math.max(...x) - Math.min(...x), dz = Math.max(...z) - Math.min(...z), t = Math.max(dx * this.h / (.5 * Math.max(180, (this.w - this.bal - this.jobb) * .9 - 90)), dz * 1.35 * this.h / (.5 * .6 * Math.max(140, this.h - this.lent - 90)), 9.2); this.X = (Math.max(...x) + Math.min(...x)) / 2; this.Z = (Math.max(...z) + Math.min(...z)) / 2; this.T = t * szoros; this.fog(); }
   get keparany(): number { return this.gl.getPixelRatio() / devicePixelRatio; }
   get tavolsag(): number { return this.cT; }
   /** A próbáknak: az utoljára mutatott állapot és a képfrissítés. */

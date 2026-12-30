@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** A játékos lépései. Előbb a tiltás (okkal), aztán az ár, végül a hatás: aki tiltott lépést kér, annál semmi nem változik. */
-import { clamp } from '../engine/helpers';
+import { clamp, removeArmy } from '../engine/helpers';
 import type { ActionResult } from '../engine/actions';
 import type { Army, GameState } from '../engine/types';
-import { AR, EPITES, FRIGYES, HAGO_KAPUK, KIRALY, KOTONY, NEM_ADHATO, SIET, SZAM, SZOMSZED, TARTOMANYOK, URAK, korAdat } from './adat';
+import { AR, BEL, EPITES, FRIGYES, HAGO_KAPUK, KIRALY, KOTONY, NEM_ADHATO, SIET, SZAM, SZOMSZED, TARTOMANYOK, URAK, korAdat } from './adat';
 import { csataNyit, urRng } from './harc';
 import { VALASZOK, valasztJelenet } from './jelenetek';
 import { korVege, vegeHa } from './kor';
-import { ajanlatTilt, ideer } from './kulhon';
-import { birtok, eloSereg, epitMunka, esely, falEro, fazis, feltetel, hir, jarhat, jeg, jonne, k, kapu, kedv, kiralyiHad, kivalaszt, korona, oszlopa, raktarMax, szintje, tatarJarhat, tatarok, terjed, tett, ut, rontasHoz } from './szabaly';
+import { HIRKOR, ajanlatTilt, ideer, igerve } from './kulhon';
+import { birtok, eloSereg, epitMunka, jobbPart, otthona, esely, falEro, fazis, feltetel, hir, jarhat, jeg, jonne, k, kapu, kedv, kiralyiHad, kivalaszt, korona, oszlopa, raktarMax, szintje, tatarJarhat, tatarok, terjed, tett, ut, rontasHoz } from './szabaly';
 import { levelKiderul } from './level';
 import { tervAr, tervKor, tervTilt } from './terv';
 import type { Lepes } from './tipus';
 
-const INGYEN = new Set<Lepes['t']>(['szo', 'korVege', 'valaszt', 'allas', 'kinevez', 'megall']);
+const INGYEN = new Set<Lepes['t']>(['szo', 'korVege', 'valaszt', 'allas', 'kinevez', 'megall', 'hazakuld']);
 /** Hány lépésbe kerül? A királyi sereg első vonulása körönként ingyen van. */
 export const lepesAr = (l: Lepes, s?: GameState): number => (INGYEN.has(l.t) ? 0 : s && (l.t === 'mozog' || l.t === 'utba') && (k(s).vonult !== s.turn || (l.t === 'utba' && marMozgott(s))) ? 0 : 1);
 const marMozgott = (s: GameState): boolean => { const a = eloSereg(s, k(s).kiraly.sereg); return !!a?.moved && korAdat(s.turn).tempo < 4; };
@@ -67,7 +67,7 @@ export function tilt(s: GameState, l: Lepes): string | null {
     case 'tisza': return q.tiszaOr && !q.tiszaRes && !q.tiszaAt ? 'k.tiszaOrzik' : null;
     case 'karpat': return q.karpatOr ? 'k.karpatOrzik' : q.horda.oszlopok.every((o) => TARTOMANYOK[o.hol]!.bel) ? 'k.keso' : null;
     case 'targyal': return s.turn < 4 ? 'k.korai' : q.kovetKor !== null ? 'k.kovetUton' : q.lezajlott.filter((x) => x.startsWith('kan:')).length >= 2 ? 'k.nemTargyal' : null;
-    case 'ajanlat': return ajanlatTilt(s, l.orszag, l.ker, l.ad);
+    case 'ajanlat': return ajanlatTilt(s, l.orszag, l.ker, l.ad) ?? igerve(s, l.orszag, l.ad);
     case 'ado': return s.provinces.some((p) => p.owner === KIRALY) ? null : 'k.nincsFold';
     case 'terv': return fazis(s) === 'epit' ? 'k.beke' : tervTilt(s, l.id);
     case 'penzront': return (q.rontas ?? 0) >= SZAM.rontasMax ? 'k.nemRonthato' : null;
@@ -78,6 +78,7 @@ export function tilt(s: GameState, l: Lepes): string | null {
     case 'mozog': return !sereg ? 'k.nincsSereg' : sereg.moved && korAdat(s.turn).tempo < 4 ? 'k.marMozgott' : !SZOMSZED[h]!.includes(l.hova) ? 'k.messze' : !TARTOMANYOK[l.hova]!.bel ? 'k.hataronTul' : !jarhat(h, l.hova) ? 'k.nincsUt' : null;
     case 'utba': return !sereg ? 'k.nincsSereg' : !TARTOMANYOK[l.hova]?.bel ? 'k.hataronTul' : l.hova === h ? 'k.marOtt' : tatarok(s, l.hova).length ? 'k.elobbMelle' : seregUt(s, l.hova) ? null : 'k.utElall';
     case 'megall': return q.utcel == null ? 'k.nincsUton' : null;
+    case 'hazakuld': return !eloSereg(s, q.urak[l.ur]?.sereg ?? null) ? 'k.nincsItt' : hazaUt(s, l.ur) === null ? 'k.nincsHova' : null;
     case 'maraszt': { const u = q.urak[l.ur]; return !u?.el || !eloSereg(s, u.sereg) || u.cel !== null || eloSereg(s, u.sereg)!.province !== h ? 'k.nincsItt' : l.mivel === 'igeret' && (q.igeretek ?? []).some((x) => x.ur === l.ur) ? 'k.marIgerted' : null; }
     case 'kiralyMegy': return sereg ? 'k.seregNelNem' : !SZOMSZED[h]!.includes(l.hova) ? 'k.messze' : !TARTOMANYOK[l.hova]!.bel ? 'k.hataronTul' : tatarok(s, l.hova).length ? 'k.tatarVanOtt' : null;
     case 'urKuld': return !q.urak[l.ur]?.el || l.ur === FRIGYES ? 'k.nemKuldheted' : l.ur === KOTONY && q.kunok !== 'veled' && q.kunok !== 'vendeg' ? 'k.nincsKun' : jonne(s, l.ur).db < 1 ? 'k.nemJon' : !TARTOMANYOK[l.hova]?.bel ? 'k.nemOrszag' : null;
@@ -101,6 +102,17 @@ export function kiteres(s: GameState, hova: number, t: Army[], e: number): Kiter
   if (t.some((a) => { const o = oszlopa(s, a.id); return o?.kitert !== undefined && s.turn - o.kitert <= 1; })) { p *= .4; okok.push('uldozott'); }
   if (fo && k(s).t[hova]!.ostrom > 0) { p *= .5; okok.push('ostromol'); }
   return { esely: p, hova: l, okok };
+}
+
+/** Hová mehet haza: a saját, tatár nélküli földjére; ha az nincs, a legközelebbi nyugodt helyre a jobb parton. */
+export function hazaUt(s: GameState, ur: number): number | null {
+  const jo = (p: number): boolean => !tatarok(s, p).length, h = otthona(s, ur); if (TARTOMANYOK[h]?.bel && jo(h)) return h;
+  return birtok(s, ur).find(jo) ?? BEL.find((p) => jobbPart(p) && jo(p)) ?? null;
+}
+/** Az úr hada hazaér: ha otthon is maradt embere, összeállnak, így legközelebb egyben hívható. */
+export function hazaer(s: GameState, ur: number, p: number): void {
+  const u = k(s).urak[ur]!, a = eloSereg(s, u.sereg); u.sereg = null; u.cel = null; u.var = 0; if (!a) return; a.province = p;
+  const otthon = Object.values(s.armies).find((x) => x.owner === ur && x.id !== a.id && x.units.length > 0); if (otthon) { otthon.units.push(...a.units); a.units = []; removeArmy(s, a.id); }
 }
 
 /** Elindít egy urat a hadával. Visszaadja, hány csapat indult el. */
@@ -154,7 +166,7 @@ function hat(s: GameState, l: Lepes): void {
     case 'karpat': q.karpatOr = true; for (const p of HAGO_KAPUK) if (!tatarok(s, p).length) q.t[p]!.torlasz = Math.min(2, q.t[p]!.torlasz + 1); return;
     case 'rend': q.rendek = { ...q.rendek, [l.rend]: s.turn + 1 }; hir(s, { f: 'rendHivva', ok: l.rend }); return;
     case 'targyal': q.kovetKor = s.turn + 1; hir(s, { f: 'kovetIndul' }); return;
-    case 'ajanlat': q.kul[l.orszag].kovet = { ker: [...l.ker], ad: structuredClone(l.ad), kor: s.turn + ideer(s, l.orszag), fordulo: 1 }; hir(s, { f: 'kulKovet', orszag: l.orszag, n: ideer(s, l.orszag) }); return;
+    case 'ajanlat': q.kertek = [...(q.kertek ?? []).filter((x) => s.turn - x.kor < HIRKOR), { kor: s.turn, ki: l.orszag }]; q.kul[l.orszag].kovet = { ker: [...l.ker], ad: structuredClone(l.ad), kor: s.turn + ideer(s, l.orszag), fordulo: 1 }; hir(s, { f: 'kulKovet', orszag: l.orszag, n: ideer(s, l.orszag) }); return;
     case 'ado': s.players[KIRALY]!.gold += SZAM.ado; for (const u of URAK) tett(s, u, rang(u), SZAM.adoHarag, 'ado'); return;
     case 'terv': q.terv = { id: l.id, kesz: s.turn + tervKor(l.id) }; return;
     case 'penzront': s.players[KIRALY]!.gold += rontasHoz(s); q.rontas = (q.rontas ?? 0) + 1; for (const u of URAK) tett(s, u, 'rontas', SZAM.rontasHarag, 'rontas'); q.kul.velence.kedv -= 6; q.kul.ausztria.kedv -= 4; hir(s, { f: 'penzront' }); return;
@@ -162,6 +174,7 @@ function hat(s: GameState, l: Lepes): void {
     case 'kunElkuld': q.kunok = 'elment'; q.dontesek.push({ kor: s.turn, mi: 'kunElkuld' }); for (const a of Object.values(s.armies)) if (a.owner === KOTONY) delete s.armies[a.id]; q.urak[KOTONY]!.sereg = null; q.urak[KOTONY]!.cel = null; hir(s, { f: 'kunElment', ki: KOTONY, fontos: true }); return;
     case 'kinevez': q.nador = l.ur; tett(s, l.ur, rang(l.ur), 18, 'nador'); terjed(s, l.ur, 18, rang(l.ur)); hir(s, { f: 'nador', ki: l.ur }); return;
     case 'urKuld': indul(s, l.ur, l.hova); return;
+    case 'hazakuld': { const u = q.urak[l.ur]!, a = eloSereg(s, u.sereg)!, p = hazaUt(s, l.ur)!, n = a.units.length; hir(s, { f: 'hazakuldve', ki: l.ur, p, honnan: a.province, n }); hazaer(s, l.ur, p); u.hivtad = true; if (l.ur === KOTONY) q.kunok = 'vendeg'; return; }
     case 'allas': q.allas = l.allas; return;
     case 'megall': q.utcel = null; return;
     case 'maraszt': {

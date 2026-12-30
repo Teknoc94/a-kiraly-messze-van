@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Amit a játékos a döntés előtt megkérdezhet: mennyi az esély, meddig tart az út, meddig marad az úr. Semmit nem változtat az állapoton. */
-import { HAGO_KAPUK, KIRALY, KOTONY, OSZLOPOK, SZAM, SZOMSZED, TARTOMANYOK, URAK, hatar, korAdat } from './adat';
+import { AR, HAGO_KAPUK, KIRALY, KOROK, KOTONY, OSZLOPOK, SZAM, SZOMSZED, TARTOMANYOK, URAK, hatar, korAdat } from './adat';
 import type { Army, GameState, PlayerId } from '../engine/types';
 import { csataEsely } from './harc';
 import { varhatoPenz } from './kor';
 import { levelSzerint } from './level';
-import { kiteres, seregUt, tilt } from './lepes';
+import { hazaUt, hazaer, kiteres, seregUt, tilt } from './lepes';
 import type { Kiteres } from './lepes';
-import { db, elfogEsely, eloSereg, esely, evszak, feltetel, jonne, k, kedv, kiralyiHad, latott, oszlopa, otthona, partos, tatarJarhat, tatarok, ut, vedok, veszely } from './szabaly';
-import type { Oszlop } from './tipus';
+import { applyAction } from '../engine/actions';
+import { jozan, type Szo } from './jozan';
+import { ORSZAG, kerTilt, kertFold } from './kulhon';
+import { BEL } from './adat';
+import { db, elfogEsely, eloSereg, esely, evszak, fazis, feltetel, jobbPart, jonne, k, kedv, kiralyiHad, latott, oszlopa, otthona, partos, tatarJarhat, tatarok, ut, vedok, veszely } from './szabaly';
+import type { KerId, OrszagId, Oszlop } from './tipus';
 
 /** Egy tatár had úgy, ahogy a király tudja: a látott szám, a levélé, vagy az induláskor mondott erő. */
 export function ismert(s: GameState, a: Army): { had: Army; becsles: boolean } {
@@ -60,6 +64,11 @@ export function kiralyKorok(s: GameState, hova: number): number | null { if (k(s
 /** Hány körre elég a királyi seregnek az élelem ott, ahol áll? 0: a kör végén elszéled egy csapat. Null, ha most nem fogyaszt (kis had, vagy évszakos körök). */
 export function elelemIg(s: GameState): number | null { const q = k(s), t = q.t[q.kiraly.hol]!; return evszak(s) || db(kiralyiHad(s)) < 5 ? null : t.elelem + t.raktar; }
 
+/** Hová vigye a sereget, ha itt elfogyott az élelem? Oda, ahol most odaérhet, nincs tatár a közelben, és a legtöbb az élelem. */
+export function elelemHova(s: GameState): number | null {
+  const q = k(s), h = q.kiraly.hol, kaja = (p: number): number => q.t[p]!.elelem + q.t[p]!.raktar, veszely = (p: number): number => SZOMSZED[p]!.filter((x) => tatarok(s, x).length).length;
+  return SZOMSZED[h]!.filter((p) => BEL.includes(p) && kaja(p) > 0 && !tatarok(s, p).length && !tilt(s, { t: 'mozog', hova: p })).sort((a, b) => veszely(a) - veszely(b) || kaja(b) - kaja(a))[0] ?? null;
+}
 export interface Hivott { ki: PlayerId; n: number; mind: number; kor: number | null; baj: 'otthonBaj' | 'haragszik' | 'nemHiszi' | null }
 /** Ha ide hívnád őket: ki mennyivel jön, mikorra, és kinek van más baja. */
 export function hivottak(s: GameState, hova: number): Hivott[] {
@@ -67,9 +76,9 @@ export function hivottak(s: GameState, hova: number): Hivott[] {
 }
 /** Meddig marad együtt a tábor? `urak`: aki menni készül, és hány kör múlva. `zsold`: ennyi márka körönként, `penz`: ennyi körre elég. */
 export function taborIdo(s: GameState): { zsold: number; penz: number | null; urak: { ki: PlayerId; kor: number }[] } {
-  const q = k(s), n = db(kiralyiHad(s)) * SZAM.zsold, valt = varhatoPenz(s), gold = s.players[KIRALY]!.gold;
+  const q = k(s), n = db(kiralyiHad(s)) * SZAM.zsold, valt = varhatoPenz(s);
   const urak = Object.entries(q.urak).flatMap(([u, x]) => { const a = eloSereg(s, x.sereg); return x.el && a && x.cel === null && a.province === q.kiraly.hol && kedv(s, +u) < -10 ? [{ ki: +u, kor: Math.max(1, 2 - x.var) }] : []; }).sort((a, b) => a.kor - b.kor);
-  return { zsold: n, penz: valt >= 0 ? null : Math.floor(gold / -valt), urak };
+  return { zsold: n, penz: valt >= 0 ? null : penzIdo(s), urak };
 }
 /** Mi lenne, ha a tatár most ezen a helyen támadna a királyra? A hágónál az is kiderül, visszafordul-e. */
 export function helyJoslat(s: GameState): { /** ennyi másik oszlop jöhet vele együtt */ tobben: number; o: Oszlop; mi: 'fordul' | 'kerdes' | 'attor'; tartas: number; n: number; hago: boolean } | null {
@@ -113,3 +122,47 @@ export function lepesVeszely(s: GameState, hova: number): { esely: number; ki: O
   if (tatarok(s, hova).length) return { esely: 0, ki: null, tobben: 0, elfog: 0 }; const m = odaleptetve(s, hova), { esely: e, ki, tobben } = csapas(m, hova);
   return { esely: e, ki, tobben, elfog: veszely(m) >= 2 ? elfogEsely(m) : 0 };
 }
+
+/** Mi történik, ha ezt a földet ennek az úrnak adod? Kipróbálja egy másolaton: ezt írja ki a felület az „Odaadom” előtt. */
+export interface Foldterv { p: number; /** Ennyivel kevesebb márka körönként. */ penz: number; kedv: number; /** Ennyivel több csapatot hozna. */ csapat: number; /** A többi úr kedve ennyivel csökken. */ irigy: number; /** Aki emiatt kevesebb csapatot hozna. */ kevesebb: PlayerId[]; szo: Szo | null }
+export function foldTervek(s: GameState, ur: PlayerId): Foldterv[] {
+  const tobbi = URAK.filter((u) => u !== ur && k(s).urak[u]!.el), alap = { ...s, k1241: { ...k(s), jelenetek: [] } } as GameState;
+  return BEL.filter((p) => !tilt(alap, { t: 'adomany', tart: p, ur })).map((p) => { const c = structuredClone(alap); applyAction(c, { t: 'adomany', tart: p, ur }); return { p, penz: varhatoPenz(s) - varhatoPenz(c), kedv: Math.round(kedv(c, ur) - kedv(s, ur)), csapat: jonne(c, ur).db - jonne(s, ur).db, irigy: Math.max(0, ...tobbi.map((u) => Math.round(kedv(s, u) - kedv(c, u)))), kevesebb: tobbi.filter((u) => jonne(c, u).db < jonne(s, u).db), szo: jozan(alap, { t: 'adomany', tart: p, ur }).find((x) => x.fok >= 2) ?? null }; });
+}
+/** A legkisebb veszteséggel odaadható föld: nem hágó, gyenge vár, kevés nép. */
+export function ajanlottFold(s: GameState, l: Foldterv[]): number | null { const suly = (t: Foldterv): number => (t.szo ? 1000 : 0) + t.kevesebb.length * 100 + t.penz * 40 + (HAGO_KAPUK.includes(t.p) ? 200 : 0) + (t.p === k(s).gyuleko || t.p === k(s).kiraly.hol ? 60 : 0) + k(s).t[t.p]!.szint * 12 + TARTOMANYOK[t.p]!.nepsuly - t.csapat * 60; return [...l].sort((a, b) => suly(a) - suly(b) || a.p - b.p)[0]?.p ?? null; }
+
+/** Hány körre elég a pénz, ha ennyivel több csapatot fizetsz, és most ennyit kiadsz? Előre látja, mennyi jön be a következő évszakokban. Null, ha tizenkét körig nem fogy el. */
+export function penzIdo(s: GameState, csapat = 0, kiad = 0): number | null {
+  let g = s.players[KIRALY]!.gold - kiad; for (let i = 0; i < 12; i++) { if (s.turn + i > KOROK.length) return null; g += varhatoPenz({ ...s, turn: s.turn + i } as GameState) - Math.round(csapat * SZAM.zsold); if (g < 0) return i; } return null;
+}
+/** A hadba hívás ára, mielőtt kiadnád: hány csapat lesz együtt a királlyal, mennyi a zsoldjuk, és hány körre elég a pénzed. */
+export function hivasTerv(s: GameState, hova: number): { n: number; zsold: number; korok: number | null } {
+  const van = kiralyiHad(s), uj = hivottak(s, hova).filter((x) => !van.some((a) => a.id === k(s).urak[x.ki]!.sereg)).reduce((n, x) => n + x.n, 0), n = db(van) + uj;
+  return { n, zsold: Math.round(n * SZAM.zsold), korok: penzIdo(s, uj, AR.hivas) };
+}
+/** Fogy a pénz, a tatár pedig a határon túl vár: kik mehetnek haza úgy, hogy a tábor ettől nem lesz védtelen? A hágóban addig, amíg a jóslat szerint még visszafordulnak; máshol tizenkét csapat marad. Null, ha senkit nem érdemes hazaküldeni. */
+export function kikMehetnek(s: GameState): { kik: PlayerId[]; marad: number; oszlop: Oszlop } | null {
+  const q = k(s), p0 = penzIdo(s); if (s.turn < 1 || fazis(s) === 'epit' || p0 === null || p0 > 5 || BEL.some((p) => tatarok(s, p).length)) return null;
+  const var_ = [...q.horda.oszlopok].filter((o) => !o.elment && eloSereg(s, o.fo)).sort((a, b) => Number(b.id === 'batu') - Number(a.id === 'batu'))[0]; if (!var_) return null;
+  const jo = helyJoslat(s), kell = jo?.hago && jo.mi === 'fordul'; let c = structuredClone(s); const kik: PlayerId[] = [];
+  for (const u of URAK.filter((x) => { const a = eloSereg(s, q.urak[x]!.sereg); return a && a.province === q.kiraly.hol && hazaUt(s, x) !== null; }).sort((a, b) => kedv(s, a) - kedv(s, b))) {
+    const m = structuredClone(c); hazaer(m, u, hazaUt(m, u)!); const n = db(kiralyiHad(m)); if (n < (kell ? 8 : 12) || (kell && helyJoslat(m)?.mi !== 'fordul')) continue; c = m; kik.push(u); const ido = penzIdo(c); if (ido === null || ido > 6) break;
+  }
+  // csak akkor tanács, ha érezhetően tovább tart tőle a pénz, vagy legalább a sereg negyede hazamehet
+  const uj = penzIdo(c); return kik.length && (uj === null || uj >= p0 + 2 || db(kiralyiHad(c)) * 4 <= db(kiralyiHad(s)) * 3) ? { kik, marad: db(kiralyiHad(c)), oszlop: var_ } : null;
+}
+
+/** Vesztett csata után: miért, mi maradt, mi a teendő. Null, ha nem volt, vagy már nincs mit tenni. */
+export function vereseg(s: GameState): { kulcs: string; p: number; ok: string; mi: number; ti: number; veled: number; hivhato: number; tedd: 'hago' | 'duna' | 'orizd' | 'tovabb' } | null {
+  const q = k(s), x = [...q.hirek].reverse().find((h) => h.f === 'csataVeszt'); if (!x || q.vege || !q.kiraly.szabad || fazis(s) === 'epit') return null; const h = q.kiraly.hol;
+  return { kulcs: `${s.turn}-${x.p}-${x.n}-${x.mi}`, p: x.p!, ok: x.ok ?? 'balsors', mi: x.mi ?? 0, ti: x.ti ?? 0, veled: db(kiralyiHad(s)), hivhato: URAK.filter((u) => q.urak[u]!.el && !eloSereg(s, q.urak[u]!.sereg)).reduce((n, u) => n + jonne(s, u).db, 0), tedd: helyJoslat(s)?.hago && helyJoslat(s)?.mi === 'fordul' ? 'hago' : !jobbPart(h) ? 'duna' : q.dunaRes || !q.dunaOr ? 'orizd' : 'tovabb' };
+}
+
+/** A kérések hasznosság szerint: előbb, ami most a legtöbbet ér. Amit most nem kérhetsz, a sor végére kerül. */
+const HASZNOS: { beke: KerId[]; haboru: KerId[] } = { beke: ['nemtamad', 'gabona', 'penz', 'atvonulas'], haboru: ['sereg', 'feltart', 'szamszerij', 'lovagok', 'gabona', 'nepmenedek', 'menedek', 'penz', 'nemtamad', 'atvonulas'] };
+export function kerSorrend(s: GameState, o: OrszagId): KerId[] {
+  const r = s.turn < 1 ? HASZNOS.beke : HASZNOS.haboru, h = (x: KerId): number => (kerTilt(s, o, x) ? 100 : 0) + (r.includes(x) ? r.indexOf(x) : 50); return [...ORSZAG[o].adhat].sort((a, b) => h(a) - h(b));
+}
+/** Ennyi márkával lesz kevesebb körönként, ha odaadod azt a földet, amelyet kérnének. */
+export function foldAra(s: GameState, o: OrszagId, tart?: number): number { const p = tart ?? kertFold(s, o); if (p === undefined) return 0; const c = { ...s, provinces: s.provinces.map((x, i) => (i === p && x ? { ...x, owner: -1 } : x)) } as GameState; return varhatoPenz(s) - varhatoPenz(c); }

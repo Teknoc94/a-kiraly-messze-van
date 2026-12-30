@@ -38,11 +38,13 @@ export function futasOpciok(s: GameState, hol: number, bekeritve: boolean): Futa
 }
 export interface CsataInfo { hol: number; tatarTamadt: boolean; oszlop: OszlopId; fosereg: boolean; bekerites: boolean; honnan: number }
 const letszam = (o: BattleReport['attacker']): number => o.units.reduce((n, u) => n + u.count, 0);
+/** Legalább hatodával kevesebben voltak-e a mieink? */
+const kevesen = (i: CsataInfo, j: BattleReport): boolean => { const a = letszam(j.attacker), d = letszam(j.defender); return (i.tatarTamadt ? d : a) * 1.18 < (i.tatarTamadt ? a : d); };
 /** Mindkét irányú csata utóélete. Igazat ad vissza, ha a tatár nyert. */
 export function csataUtan(s: GameState, j: BattleReport, tatar: Army[], mieink: Army[], i: CsataInfo): boolean {
   const q = k(s), rng = urRng(s), nyert = (j.winner === 'attacker') === i.tatarTamadt, veszt = (i.tatarTamadt ? j.defender : j.attacker).units.reduce((n, u) => n + u.lost, 0), tVeszt = (i.tatarTamadt ? j.attacker : j.defender).units.reduce((n, u) => n + u.lost, 0);
   // akik csak farkasszemet néztek, azok nem csatáztak: se dicsőség, se gyász
-  const volt = veszt + tVeszt > 0; hir(s, volt ? { f: nyert ? 'csataVeszt' : 'csataNyer', p: i.hol, n: veszt, m: tVeszt, mi: letszam(i.tatarTamadt ? j.defender : j.attacker), ti: letszam(i.tatarTamadt ? j.attacker : j.defender), oszlop: i.oszlop, honnan: i.honnan, fontos: true } : { f: 'nemCsaptak', p: i.hol, oszlop: i.oszlop, honnan: i.honnan });
+  const volt = veszt + tVeszt > 0; hir(s, volt ? { f: nyert ? 'csataVeszt' : 'csataNyer', p: i.hol, n: veszt, m: tVeszt, mi: letszam(i.tatarTamadt ? j.defender : j.attacker), ti: letszam(i.tatarTamadt ? j.attacker : j.defender), oszlop: i.oszlop, honnan: i.honnan, fontos: true, ...(nyert ? { ok: i.bekerites ? 'bekeritve' : kevesen(i, j) ? 'kevesen' : ['meadow', 'moor'].includes(TARTOMANYOK[i.hol]!.terep) ? 'sikon' : 'balsors' } : {}) } : { f: 'nemCsaptak', p: i.hol, oszlop: i.oszlop, honnan: i.honnan });
   if (tVeszt) q.nyomas.veszteseg = (q.nyomas.veszteseg ?? 0) + tVeszt;
   const o = q.horda.oszlopok.find((x) => x.id === i.oszlop)!, kiralyOtt = mieink.some((a) => a.id === q.kiraly.sereg) || q.kiraly.hol === i.hol;
   for (const a of [...tatar, ...mieink]) if (!a.units.length) removeArmy(s, a.id);

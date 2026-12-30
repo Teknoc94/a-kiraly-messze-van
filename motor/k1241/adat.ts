@@ -15,6 +15,8 @@ export const hatar = (a: number, b: number): HatarFajta | null => HATAR.get(`${M
 /** A Duna jobb partja: ide a tatár fősereg jég nélkül nem jut át. */
 export const JOBB_PART = ['Győr–Moson', 'Sopron', 'Vas', 'Zala', 'Veszprém', 'Fehérvár', 'Somogy', 'Baranya', 'Esztergom', 'Valkó–Szerém', 'Zágráb–Szlavónia', 'Dalmácia–Horvátország'].map((n) => T[n]!);
 export const HAGO_KAPUK = ['Ung–Borsova', 'Észak-Erdély', 'Szeben és Barcaság', 'Szepes', 'Trencsén–Zólyom'].map((n) => T[n]!);
+/** Ennyi föld a királyé a játék elején (a bevétel ehhez mér). */
+export const KORONA_KEZDET = 16;
 export const NEM_ADHATO = ['Fehérvár', 'Esztergom'].map((n) => T[n]!);
 
 export interface Ember { id: string; rang: 1 | 2 | 3; fajta: 'kiraly' | 'ur' | 'kun' | 'szomszed' | 'tatar'; szekhely: string; had: UnitTypeId[]; alap: number; hisz: number; szin: string }

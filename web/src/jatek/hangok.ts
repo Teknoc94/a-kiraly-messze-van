@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /** Hanghatások: folyó, szél, lovak, harang, tűz. Mind a böngészőben számolt hang, külső felvétel nélkül. */
 export type Kornyek = 'szel' | 'folyo' | 'tuz' | 'lovak';
-export type Hatas = 'harang' | 'lovas' | 'csata' | 'epites' | 'pecset' | 'papir' | 'babu';
+export type Hatas = 'harang' | 'lovas' | 'csata' | 'epites' | 'pecset' | 'papir' | 'babu' | 'pipa';
 let c: AudioContext | null = null, ki: GainNode | null = null, zaj: AudioBuffer | null = null, ero = .5, indult = false; const megy = new Map<Kornyek, () => void>(); let kell: Kornyek[] = [];
 function halo(): boolean {
   if (c) return true; try { c = new AudioContext(); } catch { return false; }
@@ -36,6 +36,7 @@ export function hatas(h: Hatas): void {
   // pecsét: súlyos koppanás, alatta a viasz halk roppanása; papír: pergamen zizzenése; bábu: fa a fán
   if (h === 'pecset') { csengo([62, 93], .5, .34); pattan(150, 1, .16, 0, 'lowpass'); for (let i = 0; i < 5; i++) pattan(1500 + Math.random() * 1600, .09, .03, .05 + Math.random() * .16); }
   if (h === 'papir') for (let i = 0; i < 9; i++) pattan(2300 + Math.random() * 3200, .10 + Math.random() * .12, .05 + Math.random() * .09, i * .055 + Math.random() * .04);
+  if (h === 'pipa') { csengo([660], .1, .22, 0, 'triangle'); csengo([990], .1, .4, .1, 'triangle'); }
   if (h === 'babu') { csengo([210, 395], .09, .1, 0, 'triangle'); pattan(260, .42, .07, 0, 'lowpass'); }
   if (h === 'epites') for (let i = 0; i < 4; i++) { pattan(420, .5, .07, i * .38); csengo([900 + Math.random() * 90], .03, .09, i * .38, 'triangle'); }
 }

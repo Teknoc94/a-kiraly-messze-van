@@ -41,6 +41,19 @@ export const kulKezdet = (): Record<OrszagId, Kul> => Object.fromEntries(ORSZAGO
 /** Hol jön be, és onnan mennyi idő, míg ideér. */
 export const ideer = (s: GameState, o: OrszagId): number => (evszak(s) || korAdat(s.turn).tempo >= 4 ? 1 : Math.max(1, ORSZAG[o].tav - (k(s).kul.ausztria.atvonulas && ['cseh', 'csaszar'].includes(o) ? 1 : 0)));
 
+/** Ennyi körig emlegetik a követeidet, és ennyivel nehezebb a kérés minden további megkért ország után (az első nem számít). */
+export const HIRKOR = 4, HIRAR = .07, HIRMAX = .35;
+/** Hány más országtól kértél mostanában? */
+export const masoktol = (s: GameState, o: OrszagId): number => new Set((k(s).kertek ?? []).filter((x) => x.ki !== o && s.turn - x.kor < HIRKOR).map((x) => x.ki)).size;
+/** A későbbre ígért segítség: ennyi kör múlva ennyi márkát kérnek érte. */
+export const SZAMON = { kor: 4, ar: 15 } as const;
+/** Amit egy úton lévő követ már másnak ígért, azt nem lehet még egyszer odaadni. */
+export function igerve(s: GameState, o: OrszagId, ad: Ad[]): string | null {
+  const mas = ORSZAGOK.filter((x) => x.id !== o).flatMap((x) => k(s).kul[x.id].kovet?.ad ?? []);
+  if (ad.some((x) => x.f === 'hazassag') && k(s).lany - mas.filter((x) => x.f === 'hazassag').length < 1) return 'k.lanyIgerve';
+  if (ad.some((x) => x.tart !== undefined && mas.some((y) => y.tart === x.tart))) return 'k.foldIgerve';
+  return ad.some((x) => x.f === 'penz') && mas.some((x) => x.f === 'penz') && s.players[KIRALY]!.gold < 5 + AD_PENZ * (1 + mas.filter((x) => x.f === 'penz').length) ? 'k.penzIgerve' : null;
+}
 export interface Ok { id: string; n: number }
 /** Mennyire valószínű az igen, és miért? Ezt a játékos is látja, tételesen, küldés előtt. */
 export function ajanlatEsely(s: GameState, o: OrszagId, ker: KerId[], ad: Ad[]): { esely: number; okok: Ok[] } {
@@ -49,6 +62,7 @@ export function ajanlatEsely(s: GameState, o: OrszagId, ker: KerId[], ad: Ad[]):
   if (ker.some((x) => HADKER.includes(x))) { if (u.felelem >= 60) okok.push({ id: 'magaFel', n: -.004 * (u.felelem - 40) }); else if (fazis(s) !== 'epit' && u.felelem >= 30) okok.push({ id: 'kozosVeszely', n: .1 }); if (u.jon.length || k(s).segedhad.some((x) => x.ki === o)) okok.push({ id: 'marKuldott', n: -.3 }); }
   if (k(s).egyhazBeke && (o === 'csaszar' || o === 'papa')) okok.push({ id: 'egyhazBeke', n: .15 }); else if (o === 'csaszar' && ['szovetseg'].includes(k(s).kul.papa.viszony)) okok.push({ id: 'papaval', n: -.2 }); else if (o === 'papa' && k(s).kul.csaszar.viszony === 'szovetseg') okok.push({ id: 'csaszarral', n: -.25 });
   if (u.tartozol) okok.push({ id: 'tartozol', n: -.2 });
+  { const m = masoktol(s, o); if (m > 1) okok.push({ id: 'sokatKer', n: -Math.min(HIRMAX, (m - 1) * HIRAR) }); }
   return { esely: clamp(okok.reduce((n, x) => n + x.n, 0), .03, .92), okok: okok.map((x) => ({ ...x, n: Math.round(x.n * 100) })).filter((x) => x.n !== 0) };
 }
 /** Miért nem küldheted el így? */
@@ -66,6 +80,7 @@ export function ajanlatTilt(s: GameState, o: OrszagId, ker: KerId[], ad: Ad[]): 
 /** Ugyanez egyetlen kérésről vagy ajánlatról, hogy a felület már az elején szürkén mutassa. */
 export const kerTilt = (s: GameState, o: OrszagId, x: KerId): string | null => { const t = ajanlatTilt(s, o, [x], []); return t === 'k.kovetUton' ? null : t; };
 export function adTilt(s: GameState, o: OrszagId, f: AdId): string | null {
+  const m = igerve(s, o, [{ f }]); if (m) return m;
   if (f === 'penz') return s.players[KIRALY]!.gold < AD_PENZ + 5 ? 'k.nincsPenz' : null; if (f === 'hazassag') return k(s).lany < 1 ? 'k.nincsLany' : null;
   return (f === 'zalog' || f === 'fold') && kertFold(s, o) === undefined ? 'k.nincsFold' : null;
 }
@@ -78,12 +93,16 @@ export function adErtek(s: GameState, o: OrszagId, ker: KerId[], ad: Ad[], f: Ad
 }
 /** Mennyire fáj neked, amit adsz: ezek szerint keresi a legolcsóbb elfogadható csomagot. */
 const FAJ: Record<AdId, number> = { penz: 1, kesobb: 1.4, kereskedelem: 1.6, hazassag: 3, zalog: 4.5, huberesku: 7, fold: 8 };
-/** „Mire mondanának igent?” A kért dologhoz a legolcsóbb csomag 60% fölött; ha arra nincs, más kérést próbál. Null, ha semmire sincs. */
-export function javaslat(s: GameState, o: OrszagId, ker: KerId | null): { ker: KerId[]; ad: Ad[]; esely: number } | null {
+/** „Mire mondanának igent?” A kért dologhoz egy biztosan elfogadható csomag 60% fölött, de nem a legolcsóbb: `draga`, ha van nála olcsóbb is, ami még átmegy, tehát alkudhatsz. Ha a kérésre nincs csomag, más kérést próbál. Null, ha semmire sincs. */
+export function javaslat(s: GameState, o: OrszagId, ker: KerId | null): { ker: KerId[]; ad: Ad[]; esely: number; draga: boolean } | null {
   const l = Object.keys(FAJ).filter((f) => !adTilt(s, o, f as AdId)) as AdId[], csomag: AdId[][] = [[]]; for (const a of l) { csomag.push([a]); for (const b of l) if (a < b && !(foldes(a) && foldes(b))) { csomag.push([a, b]); for (const c of l) if (b < c && ![a, b].some((x) => foldes(x) && foldes(c))) csomag.push([a, b, c]); } }
   const ar = (c: AdId[]): number => c.reduce((n, f) => n + FAJ[f], 0) + (c.length > 2 ? 2 : 0); csomag.sort((a, b) => ar(a) - ar(b));
   const adhat = ORSZAG[o].adhat.filter((x) => !kerTilt(s, o, x)).sort((a, b) => KER_AR[b] - KER_AR[a]);
-  for (const x of ker && adhat.includes(ker) ? [ker, ...adhat.filter((y) => y !== ker)] : adhat) for (const c of csomag) { const e = ajanlatEsely(s, o, [x], c.map((f) => ({ f }))).esely; if (e < .6) continue; const ad = c.map((f) => adKesz(s, o, f)); if (ajanlatTilt(s, o, [x], ad) === null || k(s).kul[o].kovet) return { ker: [x], ad, esely: e }; }
+  for (const x of ker && adhat.includes(ker) ? [ker, ...adhat.filter((y) => y !== ker)] : adhat) {
+    const jo = csomag.flatMap((c) => { const e = ajanlatEsely(s, o, [x], c.map((f) => ({ f }))).esely; if (e < .6) return []; const ad = c.map((f) => adKesz(s, o, f)); return (ajanlatTilt(s, o, [x], ad) ?? igerve(s, o, ad)) === null || k(s).kul[o].kovet ? [{ ker: [x], ad, esely: e, ar: ar(c) }] : []; }); if (!jo.length) continue;
+    // a tanácsadó biztosra megy: a legolcsóbbnál érezhetően többet tesz ki, ha van miből
+    const olcso = jo[0]!, t = jo.find((y) => y.ar >= olcso.ar * 1.6 + 1 && y.esely >= olcso.esely) ?? olcso; return { ker: t.ker, ad: t.ad, esely: t.esely, draga: t !== olcso };
+  }
   return null;
 }
 /** Mely tartományát adhatná oda? */
@@ -102,7 +121,7 @@ function teljesit(s: GameState, o: OrszagId, ad: Ad[]): void {
     case 'hazassag': q.lany--; u.kedv += 20; break;
     case 'kereskedelem': q.vamKedv++; break;
     case 'huberesku': for (const r of URAK) tett(s, r, 'huberes', -12, 'huberes'); q.dontesek.push({ kor: s.turn, mi: `huberes:${o}` }); break;
-    case 'kesobb': u.tartozol = true; break;
+    case 'kesobb': u.tartozol = true; u.szamon = s.turn + SZAMON.kor; break;
   }
 }
 /** Igent mondott: elveszi, amit kap, és elindítja, amit ígért. */
@@ -154,6 +173,11 @@ export function kulKor(s: GameState): void {
         if (f && !((f === 'zalog' || f === 'fold') && t === undefined)) { u.kovet = { ...aj, kor: 999, fordulo: aj.fordulo + 1 }; q.jelenetek.push({ id: 'ellenajanlat', orszag: a.id, ad: { f, ...(t === undefined ? {} : { tart: t }) } }); } else { u.kedv -= 2; hir(s, { f: 'kulNem', orszag: a.id }); }
       } else { u.kedv -= 3; u.naplo.push({ kor: s.turn, f: 'nem' }); hir(s, { f: 'kulNem', orszag: a.id, fontos: true }); }
     }
+    // számonkéri, amit későbbre ígértél: ha nincs miből, szószegő vagy, és ezt mindenki megtudja
+    if (u.szamon !== undefined && u.szamon <= s.turn) {
+      delete u.szamon; u.tartozol = false; if (s.players[KIRALY]!.gold >= SZAMON.ar) { s.players[KIRALY]!.gold -= SZAMON.ar; u.kedv += 4; hir(s, { f: 'kulSzamon', orszag: a.id, n: SZAMON.ar }); }
+      else { u.kedv -= 25; if (u.viszony === 'szovetseg') u.viszony = 'semleges'; u.jon = []; for (const x of ORSZAGOK) if (x.id !== a.id) q.kul[x.id].kedv -= 6; hir(s, { f: 'kulSzoszego', orszag: a.id, n: SZAMON.ar, fontos: true }); }
+    }
     for (const j of u.jon.filter((x) => x.kor <= s.turn)) megerkezik(s, a.id, j); u.jon = u.jon.filter((x) => x.kor > s.turn);
   }
   for (const x of q.segedhad.filter((y) => y.meddig <= s.turn)) { const a = eloSereg(s, q.kiraly.sereg), n = Math.min(x.db, Math.max(0, (a?.units.length ?? 0) - 1)); if (a && n) a.units.splice(a.units.length - n, n); q.kul[x.ki].ero += n; hir(s, { f: 'kulHazament', orszag: x.ki, n }); } q.segedhad = q.segedhad.filter((y) => y.meddig > s.turn);
@@ -168,6 +192,6 @@ export function rendKor(s: GameState): void {
   for (const r of ['templomos', 'johannita'] as RendId[]) if (q.rendek[r] === s.turn && fazis(s) !== 'epit') { const uj = makeUnits('knights', 1), sajat = eloSereg(s, q.kiraly.sereg); if (sajat) sajat.units.push(...uj); else q.kiraly.sereg = newArmy(s, KIRALY, q.kiraly.hol, uj).id; hir(s, { f: 'rendJott', ok: r, p: q.kiraly.hol }); }
 }
 /** Melyik földedet kérné? A hozzá legközelebbit. */
-export function kertFold(s: GameState, o: OrszagId): number | undefined { const a = ORSZAG[o], t = (p: number): number => Math.hypot((TARTOMANYOK[p]!.lon - a.lon) * .68, TARTOMANYOK[p]!.lat - a.lat); return adhatoTart(s).sort((x, y) => t(x) - t(y))[0]; }
+export function kertFold(s: GameState, o: OrszagId): number | undefined { const a = ORSZAG[o], t = (p: number): number => Math.hypot((TARTOMANYOK[p]!.lon - a.lon) * .68, TARTOMANYOK[p]!.lat - a.lat); const ig = ORSZAGOK.filter((x) => x.id !== o).flatMap((x) => k(s).kul[x.id].kovet?.ad.map((y) => y.tart) ?? []); return adhatoTart(s).filter((p) => !ig.includes(p)).sort((x, y) => t(x) - t(y))[0]; }
 /** Menedék: van-e, aki befogad, ha a király a határ közelében jár? */
 export function menedekhely(s: GameState, p: number): OrszagId | null { for (const a of ORSZAGOK) if (k(s).kul[a.id].menedek && a.tart) { const t = T[a.tart]!; if (SZOMSZED[t]!.includes(p) && hatar(p, t) !== 'tenger' && !tatarok(s, t).length) return a.id; if (SZOMSZED[p]!.some((n) => TARTOMANYOK[n]!.bel && SZOMSZED[n]!.includes(t) && !tatarok(s, n).length)) return a.id; } return null; }
